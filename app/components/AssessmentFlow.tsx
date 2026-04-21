@@ -249,6 +249,18 @@ function getRatingLabel(overallScore: number): string {
   return "High performing";
 }
 
+function getRatingBadgeClass(rating: string): string {
+  if (rating === "Under-utilised") return "bg-rose-100 text-rose-700 border border-rose-200";
+  if (rating === "Optimising") return "bg-amber-100 text-amber-700 border border-amber-200";
+  return "bg-emerald-100 text-emerald-700 border border-emerald-200";
+}
+
+function getPriorityBadgeClass(priority: RecommendationPriority): string {
+  if (priority === "High") return "bg-rose-100 text-rose-700 border border-rose-200";
+  if (priority === "Medium") return "bg-amber-100 text-amber-700 border border-amber-200";
+  return "bg-slate-100 text-slate-700 border border-slate-200";
+}
+
 function generateRecommendations(values: AssessmentValues): Recommendation[] {
   const recommendations: Recommendation[] = [];
   const utilisationBand = values.utilisationBand;
@@ -323,6 +335,7 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
   const [sectionScores, setSectionScores] = useState<SectionScores>({});
   const [isGenerated, setIsGenerated] = useState(false);
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
+  const [isDownloadingReport, setIsDownloadingReport] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
 
   const totalSteps = assessmentSteps.length;
@@ -349,6 +362,7 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
     setSectionScores({});
     setIsGenerated(false);
     setRecommendations([]);
+    setIsDownloadingReport(false);
     setLastSavedAt(null);
   };
 
@@ -380,6 +394,35 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
       }));
     }
     setLastSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+  };
+
+  const onDownloadReport = () => {
+    setIsDownloadingReport(true);
+
+    // TODO: Replace simulated client download with real backend PDF export endpoint.
+    const simulatedReportBody = [
+      "MAT Levy Assessment Report",
+      `MAT: ${matName}`,
+      `Overall Score: ${overallScore}/100`,
+      `Rating: ${ratingLabel}`,
+      "",
+      "Generated Recommendations:",
+      ...(recommendations.length > 0
+        ? recommendations.map((item) => `- [${item.priority}] ${item.title}: ${item.explanation}`)
+        : ["- No recommendations generated yet."]),
+    ].join("\n");
+
+    const blob = new Blob([simulatedReportBody], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "mat-levy-assessment-report.pdf";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    setTimeout(() => setIsDownloadingReport(false), 500);
   };
 
   return (
@@ -433,43 +476,65 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
               </div>
 
               {isReviewStep ? (
-                <div className="space-y-4">
-                  <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
-                      Assessment Score
+                <div className="space-y-6">
+                  <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-blue-50/30 to-slate-50 p-5 shadow-sm">
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+                      Report Summary
                     </p>
-                    <p className="mt-1 text-2xl font-semibold text-slate-900">{overallScore}/100</p>
-                    <p className="mt-1 text-sm text-slate-700">{ratingLabel}</p>
+                    <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
+                          Assessment Score
+                        </p>
+                        <p className="mt-1 text-5xl font-semibold tracking-tight text-slate-900">
+                          {overallScore}
+                          <span className="text-2xl text-slate-400">/100</span>
+                        </p>
+                      </div>
+                      <span
+                        className={`inline-flex rounded-full px-3 py-1 text-sm font-semibold ${getRatingBadgeClass(ratingLabel)}`}
+                      >
+                        {ratingLabel}
+                      </span>
+                    </div>
                   </div>
 
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                     <p className="text-sm font-semibold text-slate-800">Section Scores</p>
-                    <ul className="mt-2 space-y-1">
+                    <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                       {assessmentSteps
                         .filter((step) => step.id !== "review-submit")
                         .map((step) => (
-                          <li key={`${step.id}-score`} className="text-sm text-slate-600">
-                            {step.title}: {sectionScores[step.id] ?? 0}/{sectionMaxScores[step.id] ?? 0}
+                          <li
+                            key={`${step.id}-score`}
+                            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600"
+                          >
+                            <span className="font-medium text-slate-800">{step.title}:</span>{" "}
+                            {sectionScores[step.id] ?? 0}/{sectionMaxScores[step.id] ?? 0}
                           </li>
                         ))}
                     </ul>
                   </div>
 
-                  <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <p className="mb-3 text-sm font-semibold text-slate-800">Assessment Inputs</p>
+                    <div className="grid gap-3 sm:grid-cols-2">
                     {assessmentSteps
                       .filter((step) => step.id !== "review-submit")
                       .map((step) => (
-                        <div key={step.id}>
+                        <div key={step.id} className="rounded-lg border border-slate-200 bg-white p-3">
                           <p className="text-sm font-semibold text-slate-800">{step.title}</p>
                           <ul className="mt-1 space-y-1">
                             {step.fields.map((field) => (
                               <li key={field.id} className="text-sm text-slate-600">
-                                {field.label}: {values[field.id] || "Not provided"}
+                                <span className="font-medium text-slate-700">{field.label}:</span>{" "}
+                                {values[field.id] || "Not provided"}
                               </li>
                             ))}
                           </ul>
                         </div>
                       ))}
+                    </div>
                   </div>
                 </div>
               ) : (
@@ -517,19 +582,26 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
               )}
 
               {isGenerated && (
-                <div className="mt-4 space-y-2 rounded-xl border border-blue-100 bg-blue-50/70 p-4">
-                  <p className="text-sm font-medium text-blue-900">Recommendations</p>
+                <div className="mt-6 rounded-2xl border border-blue-100 bg-gradient-to-b from-blue-50/60 to-white p-5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">
+                    Recommendation Report
+                  </p>
+                  <p className="mt-1 text-lg font-semibold text-slate-900">Recommendations</p>
+                  <div className="mt-4 space-y-3">
                   {recommendations.map((item) => (
-                    <div key={item.title} className="rounded-lg border border-blue-100 bg-white p-3">
+                    <div key={item.title} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-semibold text-slate-900">{item.title}</p>
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+                        <p className="text-base font-semibold text-slate-900">{item.title}</p>
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${getPriorityBadgeClass(item.priority)}`}
+                        >
                           {item.priority}
                         </span>
                       </div>
-                      <p className="mt-1 text-sm text-slate-600">{item.explanation}</p>
+                      <p className="mt-2 text-sm leading-6 text-slate-600">{item.explanation}</p>
                     </div>
                   ))}
+                  </div>
                   <p className="mt-1 text-xs text-slate-600">
                     TODO: Replace local rules with backend recommendation service when available.
                   </p>
@@ -557,16 +629,26 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                   </button>
                 </div>
                 {isReviewStep ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRecommendations(generateRecommendations(values));
-                      setIsGenerated(true);
-                    }}
-                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
-                  >
-                    Generate Recommendations
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={onDownloadReport}
+                      disabled={isDownloadingReport}
+                      className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {isDownloadingReport ? "Preparing..." : "Download Report (PDF)"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRecommendations(generateRecommendations(values));
+                        setIsGenerated(true);
+                      }}
+                      className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+                    >
+                      Generate Recommendations
+                    </button>
+                  </div>
                 ) : (
                   <button
                     type="button"
