@@ -24,6 +24,25 @@ type AssessmentStep = {
 };
 
 type AssessmentValues = Record<string, string>;
+type SectionScores = Record<string, number>;
+type RecommendationPriority = "High" | "Medium" | "Low";
+
+type Recommendation = {
+  title: string;
+  explanation: string;
+  priority: RecommendationPriority;
+};
+
+const sectionMaxScores: Record<string, number> = {
+  "organisation-profile": 15,
+  "levy-position": 25,
+  "apprenticeship-activity": 20,
+  "workforce-planning": 15,
+  "provider-performance": 15,
+  "strategic-priorities": 10,
+};
+
+const scoreableStepIds = Object.keys(sectionMaxScores);
 
 const assessmentSteps: AssessmentStep[] = [
   {
@@ -134,11 +153,176 @@ const assessmentSteps: AssessmentStep[] = [
   },
 ];
 
+function parseNumber(value?: string): number {
+  const parsed = Number(value ?? "0");
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function clampScore(value: number, max: number): number {
+  return Math.max(0, Math.min(max, value));
+}
+
+function scoreSection(stepId: string, values: AssessmentValues): number {
+  const max = sectionMaxScores[stepId] ?? 0;
+  let score = 0;
+
+  if (stepId === "organisation-profile") {
+    const schools = parseNumber(values.totalSchools);
+    if (schools <= 20) score += 12;
+    else if (schools <= 40) score += 10;
+    else score += 8;
+    if (values.region) score += 3;
+  }
+
+  if (stepId === "levy-position") {
+    const utilisationBand = values.utilisationBand;
+    if (utilisationBand === "85%+") score += 16;
+    else if (utilisationBand === "70-85%") score += 12;
+    else if (utilisationBand === "50-70%") score += 7;
+    else score += 3;
+
+    const levyFunds = parseNumber(values.levyFunds);
+    const annualSpend = parseNumber(values.annualSpend);
+    const spendRatio = levyFunds > 0 ? annualSpend / levyFunds : 0;
+
+    if (spendRatio >= 0.9) score += 9;
+    else if (spendRatio >= 0.7) score += 6;
+    else if (spendRatio >= 0.5) score += 3;
+  }
+
+  if (stepId === "apprenticeship-activity") {
+    const schools = parseNumber(values.totalSchools);
+    const activeApprentices = parseNumber(values.activeApprentices);
+    const newStartsQuarter = parseNumber(values.newStartsQuarter);
+    const perSchool = schools > 0 ? activeApprentices / schools : 0;
+
+    if (perSchool >= 10) score += 12;
+    else if (perSchool >= 6) score += 8;
+    else if (perSchool >= 3) score += 5;
+    else score += 2;
+
+    if (newStartsQuarter >= 60) score += 8;
+    else if (newStartsQuarter >= 30) score += 5;
+    else if (newStartsQuarter > 0) score += 3;
+  }
+
+  if (stepId === "workforce-planning") {
+    const vacancies = parseNumber(values.criticalVacancies);
+    if (vacancies <= 10) score += 7;
+    else if (vacancies <= 25) score += 5;
+    else score += 3;
+
+    if (values.planningHorizon === "12-24 months") score += 8;
+    else if (values.planningHorizon === "6-12 months") score += 6;
+    else if (values.planningHorizon === "0-6 months") score += 4;
+  }
+
+  if (stepId === "provider-performance") {
+    if (values.providerRating === "Excellent") score += 9;
+    else if (values.providerRating === "Strong") score += 7;
+    else if (values.providerRating === "Satisfactory") score += 5;
+    else score += 2;
+
+    const providerCount = parseNumber(values.providerCount);
+    if (providerCount <= 4) score += 6;
+    else if (providerCount <= 6) score += 4;
+    else if (providerCount <= 8) score += 3;
+    else score += 1;
+  }
+
+  if (stepId === "strategic-priorities") {
+    const timeframe = parseNumber(values.timeframeMonths);
+    if (timeframe > 0 && timeframe <= 12) score += 5;
+    else if (timeframe <= 24) score += 3;
+    else if (timeframe > 24) score += 2;
+
+    if (values.priorityTheme) score += 3;
+    if ((values.targetOutcome ?? "").trim().length >= 12) score += 2;
+  }
+
+  return clampScore(score, max);
+}
+
+function getRatingLabel(overallScore: number): string {
+  if (overallScore < 60) return "Under-utilised";
+  if (overallScore < 80) return "Optimising";
+  return "High performing";
+}
+
+function generateRecommendations(values: AssessmentValues): Recommendation[] {
+  const recommendations: Recommendation[] = [];
+  const utilisationBand = values.utilisationBand;
+  const providerCount = parseNumber(values.providerCount);
+  const providerRating = values.providerRating;
+  const levyFunds = parseNumber(values.levyFunds);
+  const annualSpend = parseNumber(values.annualSpend);
+  const schools = parseNumber(values.totalSchools);
+  const activeApprentices = parseNumber(values.activeApprentices);
+
+  if (utilisationBand === "<50%" || utilisationBand === "50-70%") {
+    recommendations.push({
+      title: "Increase apprenticeship uptake in central roles",
+      explanation:
+        "Current levy utilisation suggests spare capacity. Focus on hard-to-fill central service and support roles first.",
+      priority: "High",
+    });
+  }
+
+  if (levyFunds > 0 && annualSpend / levyFunds < 0.7) {
+    recommendations.push({
+      title: "Prioritise starts before expiry deadlines",
+      explanation:
+        "A lower spend-to-funds ratio indicates a risk of levy expiry. Bring forward planned starts for upcoming cohorts.",
+      priority: "High",
+    });
+  }
+
+  if (providerCount >= 7) {
+    recommendations.push({
+      title: "Consolidate provider strategy",
+      explanation:
+        "Provider usage appears fragmented. Rationalising to a smaller high-performing panel can improve consistency and oversight.",
+      priority: "Medium",
+    });
+  }
+
+  if (providerRating === "Requires improvement") {
+    recommendations.push({
+      title: "Launch provider quality improvement plan",
+      explanation:
+        "Current provider performance needs attention. Introduce quarterly quality reviews and explicit outcome targets.",
+      priority: "High",
+    });
+  }
+
+  if (schools > 0 && activeApprentices / schools < 5) {
+    recommendations.push({
+      title: "Expand apprenticeship activity across schools",
+      explanation:
+        "Activity per school is low. Set local participation targets with school leaders and monitor monthly pipeline health.",
+      priority: "Medium",
+    });
+  }
+
+  if (recommendations.length === 0) {
+    recommendations.push({
+      title: "Maintain current delivery cadence",
+      explanation:
+        "Assessment results are strong. Continue current strategy and focus on incremental optimisation opportunities.",
+      priority: "Low",
+    });
+  }
+
+  return recommendations;
+}
+
 export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [values, setValues] = useState<AssessmentValues>({});
+  const [sectionScores, setSectionScores] = useState<SectionScores>({});
   const [isGenerated, setIsGenerated] = useState(false);
+  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
 
   const totalSteps = assessmentSteps.length;
@@ -148,6 +332,10 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
     [currentStep, totalSteps]
   );
   const isReviewStep = activeStep.id === "review-submit";
+  const overallScore = useMemo(() => {
+    return scoreableStepIds.reduce((sum, stepId) => sum + (sectionScores[stepId] ?? 0), 0);
+  }, [sectionScores]);
+  const ratingLabel = getRatingLabel(overallScore);
   const requiredFieldsFilled = activeStep.fields.every((field) => {
     const value = values[field.id];
     return typeof value === "string" && value.trim().length > 0;
@@ -158,13 +346,21 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
     setIsOpen(false);
     setCurrentStep(0);
     setValues({});
+    setSectionScores({});
     setIsGenerated(false);
+    setRecommendations([]);
     setLastSavedAt(null);
   };
 
   const onNext = () => {
     if (!canContinue) return;
     if (currentStep < totalSteps - 1) {
+      if (!isReviewStep) {
+        setSectionScores((prev) => ({
+          ...prev,
+          [activeStep.id]: scoreSection(activeStep.id, values),
+        }));
+      }
       setCurrentStep((prev) => prev + 1);
       setLastSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
       return;
@@ -177,6 +373,12 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
   };
 
   const onSaveProgress = () => {
+    if (!isReviewStep) {
+      setSectionScores((prev) => ({
+        ...prev,
+        [activeStep.id]: scoreSection(activeStep.id, values),
+      }));
+    }
     setLastSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
   };
 
@@ -230,21 +432,44 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
             </div>
 
             {isReviewStep ? (
-              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                {assessmentSteps
-                  .filter((step) => step.id !== "review-submit")
-                  .map((step) => (
-                    <div key={step.id}>
-                      <p className="text-sm font-semibold text-slate-800">{step.title}</p>
-                      <ul className="mt-1 space-y-1">
-                        {step.fields.map((field) => (
-                          <li key={field.id} className="text-sm text-slate-600">
-                            {field.label}: {values[field.id] || "Not provided"}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
+              <div className="space-y-4">
+                <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
+                    Assessment Score
+                  </p>
+                  <p className="mt-1 text-2xl font-semibold text-slate-900">{overallScore}/100</p>
+                  <p className="mt-1 text-sm text-slate-700">{ratingLabel}</p>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <p className="text-sm font-semibold text-slate-800">Section Scores</p>
+                  <ul className="mt-2 space-y-1">
+                    {assessmentSteps
+                      .filter((step) => step.id !== "review-submit")
+                      .map((step) => (
+                        <li key={`${step.id}-score`} className="text-sm text-slate-600">
+                          {step.title}: {sectionScores[step.id] ?? 0}/{sectionMaxScores[step.id] ?? 0}
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+
+                <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  {assessmentSteps
+                    .filter((step) => step.id !== "review-submit")
+                    .map((step) => (
+                      <div key={step.id}>
+                        <p className="text-sm font-semibold text-slate-800">{step.title}</p>
+                        <ul className="mt-1 space-y-1">
+                          {step.fields.map((field) => (
+                            <li key={field.id} className="text-sm text-slate-600">
+                              {field.label}: {values[field.id] || "Not provided"}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                </div>
               </div>
             ) : (
               <div className="space-y-4">
@@ -291,12 +516,21 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
             )}
 
             {isGenerated && (
-              <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50/70 p-4">
-                <p className="text-sm font-medium text-blue-900">
-                  Recommendations generated (placeholder).
-                </p>
+              <div className="mt-4 space-y-2 rounded-xl border border-blue-100 bg-blue-50/70 p-4">
+                <p className="text-sm font-medium text-blue-900">Recommendations</p>
+                {recommendations.map((item) => (
+                  <div key={item.title} className="rounded-lg border border-blue-100 bg-white p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-slate-900">{item.title}</p>
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+                        {item.priority}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm text-slate-600">{item.explanation}</p>
+                  </div>
+                ))}
                 <p className="mt-1 text-xs text-slate-600">
-                  TODO: Connect this action to backend recommendation logic.
+                  TODO: Replace local rules with backend recommendation service when available.
                 </p>
               </div>
             )}
@@ -322,7 +556,10 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
               {isReviewStep ? (
                 <button
                   type="button"
-                  onClick={() => setIsGenerated(true)}
+                  onClick={() => {
+                    setRecommendations(generateRecommendations(values));
+                    setIsGenerated(true);
+                  }}
                   className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
                 >
                   Generate Recommendations
