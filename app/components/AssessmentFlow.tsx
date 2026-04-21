@@ -410,7 +410,13 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
 
     const printableRecommendations =
       recommendations.length > 0 ? recommendations : generateRecommendations(values);
+    const groupedRecommendations: Record<RecommendationPriority, Recommendation[]> = {
+      High: printableRecommendations.filter((item) => item.priority === "High"),
+      Medium: printableRecommendations.filter((item) => item.priority === "Medium"),
+      Low: printableRecommendations.filter((item) => item.priority === "Low"),
+    };
     const filledSteps = assessmentSteps.filter((step) => step.id !== "review-submit");
+    const generatedDate = new Date().toLocaleString();
 
     const sectionScoresHtml = filledSteps
       .map((step) => {
@@ -432,16 +438,26 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
       })
       .join("");
 
-    const recommendationsHtml = printableRecommendations
-      .map(
-        (item) => `<article class="card">
+    const recommendationsHtml = (Object.keys(groupedRecommendations) as RecommendationPriority[])
+      .map((priority) => {
+        const items = groupedRecommendations[priority];
+        if (items.length === 0) return "";
+        const cards = items
+          .map(
+            (item) => `<article class="card">
+              <h3>${escapeHtml(item.title)}</h3>
+              <p>${escapeHtml(item.explanation)}</p>
+            </article>`
+          )
+          .join("");
+        return `<section class="priority-group">
           <div class="row">
-            <h3>${escapeHtml(item.title)}</h3>
-            <span class="pill">${escapeHtml(item.priority)}</span>
+            <h3>${escapeHtml(priority)} Priority</h3>
+            <span class="pill">${items.length}</span>
           </div>
-          <p>${escapeHtml(item.explanation)}</p>
-        </article>`
-      )
+          <div class="grid">${cards}</div>
+        </section>`;
+      })
       .join("");
 
     const reportWindow = window.open("", "_blank", "noopener,noreferrer");
@@ -458,30 +474,54 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
     <title>MAT Levy Assessment Report</title>
     <style>
       body { font-family: Inter, Arial, sans-serif; margin: 0; padding: 28px; color: #0f172a; background: #f8fafc; }
-      h1 { margin: 0; font-size: 28px; }
-      h2 { margin: 0 0 12px; font-size: 16px; text-transform: uppercase; letter-spacing: 0.08em; color: #475569; }
-      h3 { margin: 0; font-size: 15px; }
-      p, li { font-size: 13px; line-height: 1.6; color: #334155; }
+      h1 { margin: 0; font-size: 30px; line-height: 1.2; }
+      h2 { margin: 0 0 12px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #475569; }
+      h3 { margin: 0; font-size: 15px; line-height: 1.4; }
+      p, li { font-size: 13px; line-height: 1.65; color: #334155; margin: 0; }
       .wrap { max-width: 920px; margin: 0 auto; }
-      .hero { background: linear-gradient(135deg, #ffffff, #eff6ff); border: 1px solid #dbeafe; border-radius: 14px; padding: 18px; }
-      .score { font-size: 42px; font-weight: 700; color: #0f172a; }
-      .rating { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #e2e8f0; border-radius: 999px; font-weight: 600; }
-      .section { margin-top: 18px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; }
-      .grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero { background: linear-gradient(135deg, #ffffff, #eff6ff); border: 1px solid #dbeafe; border-radius: 14px; padding: 20px; }
+      .meta-grid { margin-top: 14px; display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .meta-item { border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff; padding: 10px 12px; }
+      .meta-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #64748b; }
+      .meta-value { margin-top: 3px; font-size: 16px; font-weight: 600; color: #0f172a; }
+      .score { font-size: 40px; font-weight: 700; color: #0f172a; line-height: 1.1; }
+      .rating { display: inline-block; margin-top: 4px; padding: 6px 10px; background: #e2e8f0; border-radius: 999px; font-weight: 600; font-size: 12px; }
+      .section { margin-top: 16px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; }
+      .grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; background: #fff; }
       .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
       .pill { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f1f5f9; }
+      .priority-group + .priority-group { margin-top: 14px; }
       ul { margin: 8px 0 0; padding-left: 18px; }
-      @media print { body { background: #fff; padding: 12px; } .section, .hero, .card { break-inside: avoid; } }
+      @media print {
+        body { background: #fff; padding: 10px; }
+        .section, .hero, .card, .meta-item, .priority-group { break-inside: avoid; page-break-inside: avoid; }
+      }
     </style>
   </head>
   <body>
     <div class="wrap">
       <div class="hero">
         <h2>Report Summary</h2>
-        <h1>${escapeHtml(matName)}</h1>
-        <p class="score">${overallScore}/100</p>
-        <p class="rating">${escapeHtml(ratingLabel)}</p>
+        <h1>MAT Levy Assessment Report</h1>
+        <div class="meta-grid">
+          <div class="meta-item">
+            <p class="meta-label">Trust Name</p>
+            <p class="meta-value">${escapeHtml(matName)}</p>
+          </div>
+          <div class="meta-item">
+            <p class="meta-label">Generated Date</p>
+            <p class="meta-value">${escapeHtml(generatedDate)}</p>
+          </div>
+          <div class="meta-item">
+            <p class="meta-label">Overall Score</p>
+            <p class="score">${overallScore}<span style="font-size:20px;color:#64748b;">/100</span></p>
+          </div>
+          <div class="meta-item">
+            <p class="meta-label">Rating</p>
+            <p class="rating">${escapeHtml(ratingLabel)}</p>
+          </div>
+        </div>
       </div>
 
       <section class="section">
@@ -496,7 +536,7 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
 
       <section class="section">
         <h2>Recommendations</h2>
-        <div class="grid">${recommendationsHtml}</div>
+        ${recommendationsHtml}
       </section>
     </div>
   </body>
