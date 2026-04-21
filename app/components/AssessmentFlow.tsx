@@ -30,6 +30,8 @@ type EffortLevel = "Low" | "Medium" | "High";
 type ActionOwner = "CFO" | "HR" | "Ops";
 type ScenarioMode = "Conservative" | "Balanced" | "Aggressive";
 type ExecutionStatus = "Not Started" | "In Progress" | "Complete";
+type ImpactScore = "High" | "Medium" | "Low";
+type ConfidenceLevel = "High" | "Medium" | "Low";
 
 type StrategyAction = {
   id: string;
@@ -39,6 +41,10 @@ type StrategyAction = {
   impactUtilisationDelta: number;
   impactFundingRiskReduction: number;
   impactAdditionalStarts: number;
+  consequenceOfInaction: string;
+  impactScore: ImpactScore;
+  confidenceLevel: ConfidenceLevel;
+  quickRoi: string;
   effort: EffortLevel;
   owner: ActionOwner;
   timeline: string;
@@ -49,6 +55,18 @@ type ProjectedImpact = {
   utilisationIncrease: string;
   fundingRiskReduction: string;
   additionalStarts: string;
+};
+
+type RiskExposure = {
+  fundingAtRisk: string;
+  missedOpportunityValue: string;
+  deliveryRisk: string;
+};
+
+type DoNothingScenario = {
+  utilisationOutlook: string;
+  estimatedLoss: string;
+  pipelineImpact: string;
 };
 
 const sectionMaxScores: Record<string, number> = {
@@ -299,6 +317,10 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
       impactUtilisationDelta: 8,
       impactFundingRiskReduction: 140000,
       impactAdditionalStarts: 28,
+      consequenceOfInaction: "Levy value continues to expire while central vacancies remain unresolved.",
+      impactScore: "High",
+      confidenceLevel: "High",
+      quickRoi: "£90k-£140k protected within 90 days",
       effort: "Medium",
       owner: "CFO",
       timeline: "0-3 months",
@@ -316,6 +338,10 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
       impactUtilisationDelta: 5,
       impactFundingRiskReduction: 180000,
       impactAdditionalStarts: 22,
+      consequenceOfInaction: "Expected expiry exposure increases in the next funding cycle.",
+      impactScore: "High",
+      confidenceLevel: "High",
+      quickRoi: "£80k-£220k protected within 90 days",
       effort: "Low",
       owner: "Ops",
       timeline: "0-3 months",
@@ -333,6 +359,10 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
       impactUtilisationDelta: 4,
       impactFundingRiskReduction: 70000,
       impactAdditionalStarts: 34,
+      consequenceOfInaction: "Low-activity schools continue to underuse levy and pipeline remains uneven.",
+      impactScore: "Medium",
+      confidenceLevel: "Medium",
+      quickRoi: "20-45 starts added within 2 terms",
       effort: "Medium",
       owner: "HR",
       timeline: "3-12 months",
@@ -350,6 +380,10 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
       impactUtilisationDelta: 4,
       impactFundingRiskReduction: 45000,
       impactAdditionalStarts: 18,
+      consequenceOfInaction: "SEND workforce pressure persists and strategic capability gap widens.",
+      impactScore: "Medium",
+      confidenceLevel: "Medium",
+      quickRoi: "Utilisation +3% to +5% over 2 quarters",
       effort: "High",
       owner: "HR",
       timeline: "3-12 months",
@@ -367,6 +401,10 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
       impactUtilisationDelta: 3,
       impactFundingRiskReduction: 55000,
       impactAdditionalStarts: 14,
+      consequenceOfInaction: "Provider fragmentation maintains avoidable quality and governance risk.",
+      impactScore: "Medium",
+      confidenceLevel: "Medium",
+      quickRoi: "Efficiency gains realised across 12 months",
       effort: "High",
       owner: "Ops",
       timeline: "12+ months",
@@ -384,6 +422,10 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
       impactUtilisationDelta: 3,
       impactFundingRiskReduction: 40000,
       impactAdditionalStarts: 12,
+      consequenceOfInaction: "Performance under-delivery compounds into completion and compliance risk.",
+      impactScore: "Medium",
+      confidenceLevel: "Low",
+      quickRoi: "Risk reduction stabilises within 2-3 terms",
       effort: "High",
       owner: "Ops",
       timeline: "12+ months",
@@ -401,6 +443,10 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
       impactUtilisationDelta: 3,
       impactFundingRiskReduction: 35000,
       impactAdditionalStarts: 16,
+      consequenceOfInaction: "Leadership shortages continue to rely on reactive external hiring.",
+      impactScore: "Medium",
+      confidenceLevel: "Medium",
+      quickRoi: "Progression gains visible within 2 terms",
       effort: "Medium",
       owner: "HR",
       timeline: "3-12 months",
@@ -418,6 +464,10 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
       impactUtilisationDelta: 2,
       impactFundingRiskReduction: 20000,
       impactAdditionalStarts: 10,
+      consequenceOfInaction: "Incremental value leakage continues without active optimisation.",
+      impactScore: "Low",
+      confidenceLevel: "Low",
+      quickRoi: "Steady +1% to +2% uplift over 12 months",
       effort: "Low",
       owner: "CFO",
       timeline: "3-12 months",
@@ -447,6 +497,45 @@ function buildProjectedImpact(values: AssessmentValues, scenario: ScenarioMode):
     utilisationIncrease: `+${utilisationDelta}%`,
     fundingRiskReduction: `£${riskReduction.toLocaleString()}`,
     additionalStarts: additionalStarts.toLocaleString(),
+  };
+}
+
+function buildRiskExposure(values: AssessmentValues): RiskExposure {
+  const levyFunds = parseNumber(values.levyFunds);
+  const annualSpend = parseNumber(values.annualSpend);
+  const atRisk = Math.max(0, levyFunds - annualSpend);
+  const missedOpportunity = Math.round(atRisk * 0.55 + parseNumber(values.criticalVacancies) * 1800);
+  const providerRating = values.providerRating;
+  const perSchool = parseNumber(values.totalSchools) > 0
+    ? parseNumber(values.activeApprentices) / parseNumber(values.totalSchools)
+    : 0;
+  const deliveryRisk =
+    providerRating === "Requires improvement" || perSchool < 4
+      ? "Elevated"
+      : providerRating === "Satisfactory" || perSchool < 6
+      ? "Moderate"
+      : "Controlled";
+
+  return {
+    fundingAtRisk: `£${atRisk.toLocaleString()}`,
+    missedOpportunityValue: `£${missedOpportunity.toLocaleString()}`,
+    deliveryRisk,
+  };
+}
+
+function buildDoNothingScenario(values: AssessmentValues): DoNothingScenario {
+  const utilisationBand = values.utilisationBand;
+  const loss = Math.round(Math.max(0, parseNumber(values.levyFunds) - parseNumber(values.annualSpend)) * 0.35);
+  const baseUtilisation =
+    utilisationBand === "<50%" ? "below 50%" : utilisationBand === "50-70%" ? "around 60-70%" : utilisationBand === "70-85%" ? "around 75-85%" : "near current level";
+  const pipelineImpact =
+    parseNumber(values.newStartsQuarter) < 30
+      ? "Pipeline remains constrained with continued shortfall in planned starts."
+      : "Pipeline growth slows and momentum is likely to flatten across terms.";
+  return {
+    utilisationOutlook: `${baseUtilisation} with no material uplift expected`,
+    estimatedLoss: `£${loss.toLocaleString()}`,
+    pipelineImpact,
   };
 }
 
@@ -481,6 +570,8 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
   });
   const canContinue = isReviewStep || requiredFieldsFilled;
   const projectedImpact = useMemo(() => buildProjectedImpact(values, scenario), [values, scenario]);
+  const riskExposure = useMemo(() => buildRiskExposure(values), [values]);
+  const doNothingScenario = useMemo(() => buildDoNothingScenario(values), [values]);
   const groupedActions = useMemo(() => {
     const source = strategyActions;
     return {
@@ -514,6 +605,16 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
       estimatedEffortLevel,
     };
   }, [selectedActions]);
+  const topPriorityActions = useMemo(() => {
+    return [...strategyActions]
+      .sort((a, b) => {
+        const aScore = a.impactFundingRiskReduction + a.impactUtilisationDelta * 10000 + a.impactAdditionalStarts * 1800;
+        const bScore = b.impactFundingRiskReduction + b.impactUtilisationDelta * 10000 + b.impactAdditionalStarts * 1800;
+        return bScore - aScore;
+      })
+      .slice(0, 3);
+  }, [strategyActions]);
+  const recommendedFirstAction = topPriorityActions[0];
 
   const closeModal = () => {
     setIsOpen(false);
@@ -564,6 +665,14 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
     setIsDownloadingReport(true);
 
     const printableActions = strategyActions.length > 0 ? strategyActions : buildStrategyActions(values);
+    const printableTopPriorityActions = [...printableActions]
+      .sort((a, b) => {
+        const aScore = a.impactFundingRiskReduction + a.impactUtilisationDelta * 10000 + a.impactAdditionalStarts * 1800;
+        const bScore = b.impactFundingRiskReduction + b.impactUtilisationDelta * 10000 + b.impactAdditionalStarts * 1800;
+        return bScore - aScore;
+      })
+      .slice(0, 3);
+    const printableRecommendedFirstAction = printableTopPriorityActions[0] ?? null;
     const filledSteps = assessmentSteps.filter((step) => step.id !== "review-submit");
     const reportPayload = {
       title: "MAT Levy Assessment Report",
@@ -573,6 +682,10 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
       ratingLabel,
       scenario,
       projectedImpact,
+      riskExposure,
+      doNothingScenario,
+      topPriorityActions: printableTopPriorityActions,
+      recommendedFirstAction: printableRecommendedFirstAction,
       sectionScores: filledSteps.map((step) => ({
         sectionId: step.id,
         sectionTitle: step.title,
@@ -819,6 +932,60 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                     Strategy Document
                   </p>
                   <p className="mt-1 text-lg font-semibold text-slate-900">Levy Strategy Plan</p>
+                  {recommendedFirstAction && (
+                    <div className="mt-4 rounded-xl border-2 border-blue-300 bg-blue-50 p-4">
+                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Start Here</p>
+                      <p className="mt-1 text-base font-semibold text-slate-900">{recommendedFirstAction.title}</p>
+                      <p className="mt-1 text-sm text-slate-700">{recommendedFirstAction.whyItMatters}</p>
+                    </div>
+                  )}
+
+                  <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+                    <p className="text-sm font-semibold text-slate-900">Top 3 Priority Actions</p>
+                    <div className="mt-3 space-y-3">
+                      {topPriorityActions.map((action) => (
+                        <article key={`top-${action.id}`} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                          <p className="text-sm font-semibold text-slate-900">{action.title}</p>
+                          <p className="mt-1 text-sm text-slate-700">{action.whyItMatters}</p>
+                          <p className="mt-1 text-sm text-slate-700">
+                            <span className="font-medium">Estimated financial impact:</span>{" "}
+                            £{action.impactFundingRiskReduction.toLocaleString()} protected/generated
+                          </p>
+                          <p className="mt-1 text-sm text-slate-700">
+                            <span className="font-medium">Consequence of inaction:</span> {action.consequenceOfInaction}
+                          </p>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-xl border border-rose-100 bg-rose-50/70 p-4">
+                      <p className="text-sm font-semibold text-slate-900">Risk Exposure</p>
+                      <p className="mt-2 text-sm text-slate-700">
+                        <span className="font-medium">Funding at risk (3-6 months):</span> {riskExposure.fundingAtRisk}
+                      </p>
+                      <p className="mt-1 text-sm text-slate-700">
+                        <span className="font-medium">Missed opportunity value:</span> {riskExposure.missedOpportunityValue}
+                      </p>
+                      <p className="mt-1 text-sm text-slate-700">
+                        <span className="font-medium">Delivery risk:</span> {riskExposure.deliveryRisk}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-amber-100 bg-amber-50/70 p-4">
+                      <p className="text-sm font-semibold text-slate-900">If you do nothing</p>
+                      <p className="mt-2 text-sm text-slate-700">
+                        <span className="font-medium">Utilisation outlook:</span> {doNothingScenario.utilisationOutlook}
+                      </p>
+                      <p className="mt-1 text-sm text-slate-700">
+                        <span className="font-medium">Estimated £ lost:</span> {doNothingScenario.estimatedLoss}
+                      </p>
+                      <p className="mt-1 text-sm text-slate-700">
+                        <span className="font-medium">Pipeline impact:</span> {doNothingScenario.pipelineImpact}
+                      </p>
+                    </div>
+                  </div>
+
                   <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
                     <p className="text-sm font-semibold text-slate-900">Strategy Summary</p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -874,6 +1041,9 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                                 <p className="mt-2 text-sm leading-6 text-slate-700">{item.whyItMatters}</p>
                                 <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
                                   <p><span className="font-medium text-slate-800">Estimated impact:</span> {item.estimatedImpact}</p>
+                                  <p><span className="font-medium text-slate-800">Impact score:</span> {item.impactScore}</p>
+                                  <p><span className="font-medium text-slate-800">Confidence:</span> {item.confidenceLevel}</p>
+                                  <p><span className="font-medium text-slate-800">Quick ROI:</span> {item.quickRoi}</p>
                                   <p><span className="font-medium text-slate-800">Effort:</span> {item.effort}</p>
                                   <p><span className="font-medium text-slate-800">Owner:</span> {item.owner}</p>
                                   <p><span className="font-medium text-slate-800">Timeline:</span> {item.timeline}</p>
