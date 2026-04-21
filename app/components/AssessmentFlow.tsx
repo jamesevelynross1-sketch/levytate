@@ -158,6 +158,15 @@ function parseNumber(value?: string): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
 function clampScore(value: number, max: number): number {
   return Math.max(0, Math.min(max, value));
 }
@@ -399,30 +408,105 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
   const onDownloadReport = () => {
     setIsDownloadingReport(true);
 
-    // TODO: Replace simulated client download with real backend PDF export endpoint.
-    const simulatedReportBody = [
-      "MAT Levy Assessment Report",
-      `MAT: ${matName}`,
-      `Overall Score: ${overallScore}/100`,
-      `Rating: ${ratingLabel}`,
-      "",
-      "Generated Recommendations:",
-      ...(recommendations.length > 0
-        ? recommendations.map((item) => `- [${item.priority}] ${item.title}: ${item.explanation}`)
-        : ["- No recommendations generated yet."]),
-    ].join("\n");
+    const printableRecommendations =
+      recommendations.length > 0 ? recommendations : generateRecommendations(values);
+    const filledSteps = assessmentSteps.filter((step) => step.id !== "review-submit");
 
-    const blob = new Blob([simulatedReportBody], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "mat-levy-assessment-report.pdf";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    const sectionScoresHtml = filledSteps
+      .map((step) => {
+        const score = sectionScores[step.id] ?? 0;
+        const max = sectionMaxScores[step.id] ?? 0;
+        return `<li><strong>${escapeHtml(step.title)}:</strong> ${score}/${max}</li>`;
+      })
+      .join("");
 
-    setTimeout(() => setIsDownloadingReport(false), 500);
+    const keyInputsHtml = filledSteps
+      .map((step) => {
+        const fieldsHtml = step.fields
+          .map(
+            (field) =>
+              `<li><strong>${escapeHtml(field.label)}:</strong> ${escapeHtml(values[field.id] || "Not provided")}</li>`
+          )
+          .join("");
+        return `<section class="card"><h3>${escapeHtml(step.title)}</h3><ul>${fieldsHtml}</ul></section>`;
+      })
+      .join("");
+
+    const recommendationsHtml = printableRecommendations
+      .map(
+        (item) => `<article class="card">
+          <div class="row">
+            <h3>${escapeHtml(item.title)}</h3>
+            <span class="pill">${escapeHtml(item.priority)}</span>
+          </div>
+          <p>${escapeHtml(item.explanation)}</p>
+        </article>`
+      )
+      .join("");
+
+    const reportWindow = window.open("", "_blank", "noopener,noreferrer");
+    if (!reportWindow) {
+      setIsDownloadingReport(false);
+      return;
+    }
+
+    // TODO: Replace print-window export with true PDF generation service.
+    reportWindow.document.write(`<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>MAT Levy Assessment Report</title>
+    <style>
+      body { font-family: Inter, Arial, sans-serif; margin: 0; padding: 28px; color: #0f172a; background: #f8fafc; }
+      h1 { margin: 0; font-size: 28px; }
+      h2 { margin: 0 0 12px; font-size: 16px; text-transform: uppercase; letter-spacing: 0.08em; color: #475569; }
+      h3 { margin: 0; font-size: 15px; }
+      p, li { font-size: 13px; line-height: 1.6; color: #334155; }
+      .wrap { max-width: 920px; margin: 0 auto; }
+      .hero { background: linear-gradient(135deg, #ffffff, #eff6ff); border: 1px solid #dbeafe; border-radius: 14px; padding: 18px; }
+      .score { font-size: 42px; font-weight: 700; color: #0f172a; }
+      .rating { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #e2e8f0; border-radius: 999px; font-weight: 600; }
+      .section { margin-top: 18px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; }
+      .grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; background: #fff; }
+      .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+      .pill { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f1f5f9; }
+      ul { margin: 8px 0 0; padding-left: 18px; }
+      @media print { body { background: #fff; padding: 12px; } .section, .hero, .card { break-inside: avoid; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="hero">
+        <h2>Report Summary</h2>
+        <h1>${escapeHtml(matName)}</h1>
+        <p class="score">${overallScore}/100</p>
+        <p class="rating">${escapeHtml(ratingLabel)}</p>
+      </div>
+
+      <section class="section">
+        <h2>Section Scores</h2>
+        <ul>${sectionScoresHtml}</ul>
+      </section>
+
+      <section class="section">
+        <h2>Key Inputs</h2>
+        <div class="grid">${keyInputsHtml}</div>
+      </section>
+
+      <section class="section">
+        <h2>Recommendations</h2>
+        <div class="grid">${recommendationsHtml}</div>
+      </section>
+    </div>
+  </body>
+</html>`);
+    reportWindow.document.close();
+    reportWindow.focus();
+    setTimeout(() => {
+      reportWindow.print();
+      setIsDownloadingReport(false);
+    }, 250);
   };
 
   return (
@@ -636,7 +720,7 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                       disabled={isDownloadingReport}
                       className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {isDownloadingReport ? "Preparing..." : "Download Report (PDF)"}
+                      {isDownloadingReport ? "Preparing..." : "Print / Save as PDF"}
                     </button>
                     <button
                       type="button"
