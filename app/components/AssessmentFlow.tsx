@@ -393,9 +393,9 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="mb-5 flex items-start justify-between gap-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-3 sm:p-4">
+          <div className="flex h-[min(92vh,860px)] w-full max-w-2xl flex-col rounded-2xl border border-slate-200 bg-white shadow-xl">
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   MAT Levy Assessment
@@ -405,179 +405,181 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-md border border-slate-200 px-2.5 py-1 text-sm text-slate-600 hover:bg-slate-50"
+                className="shrink-0 rounded-md border border-slate-200 px-2.5 py-1 text-sm text-slate-600 hover:bg-slate-50"
               >
                 Close
               </button>
             </div>
 
-            <div className="mb-5">
-              <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-500">
-                <span>
-                  Step {currentStep + 1} of {totalSteps}
-                </span>
-                <span>{progressPercent}%</span>
-              </div>
-              <div className="h-2 rounded-full bg-slate-100">
-                <div
-                  className="h-2 rounded-full bg-blue-600 transition-all"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="mb-4">
-              <h5 className="text-lg font-semibold text-slate-900">{activeStep.title}</h5>
-              <p className="mt-1 text-sm text-slate-600">{activeStep.description}</p>
-            </div>
-
-            {isReviewStep ? (
-              <div className="space-y-4">
-                <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
-                    Assessment Score
-                  </p>
-                  <p className="mt-1 text-2xl font-semibold text-slate-900">{overallScore}/100</p>
-                  <p className="mt-1 text-sm text-slate-700">{ratingLabel}</p>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">
+              <div className="mb-5">
+                <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-500">
+                  <span>
+                    Step {currentStep + 1} of {totalSteps}
+                  </span>
+                  <span>{progressPercent}%</span>
                 </div>
+                <div className="h-2 rounded-full bg-slate-100">
+                  <div
+                    className="h-2 rounded-full bg-blue-600 transition-all"
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+              </div>
 
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <p className="text-sm font-semibold text-slate-800">Section Scores</p>
-                  <ul className="mt-2 space-y-1">
+              <div className="mb-4">
+                <h5 className="text-lg font-semibold text-slate-900">{activeStep.title}</h5>
+                <p className="mt-1 text-sm text-slate-600">{activeStep.description}</p>
+              </div>
+
+              {isReviewStep ? (
+                <div className="space-y-4">
+                  <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
+                      Assessment Score
+                    </p>
+                    <p className="mt-1 text-2xl font-semibold text-slate-900">{overallScore}/100</p>
+                    <p className="mt-1 text-sm text-slate-700">{ratingLabel}</p>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <p className="text-sm font-semibold text-slate-800">Section Scores</p>
+                    <ul className="mt-2 space-y-1">
+                      {assessmentSteps
+                        .filter((step) => step.id !== "review-submit")
+                        .map((step) => (
+                          <li key={`${step.id}-score`} className="text-sm text-slate-600">
+                            {step.title}: {sectionScores[step.id] ?? 0}/{sectionMaxScores[step.id] ?? 0}
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+
+                  <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
                     {assessmentSteps
                       .filter((step) => step.id !== "review-submit")
                       .map((step) => (
-                        <li key={`${step.id}-score`} className="text-sm text-slate-600">
-                          {step.title}: {sectionScores[step.id] ?? 0}/{sectionMaxScores[step.id] ?? 0}
-                        </li>
+                        <div key={step.id}>
+                          <p className="text-sm font-semibold text-slate-800">{step.title}</p>
+                          <ul className="mt-1 space-y-1">
+                            {step.fields.map((field) => (
+                              <li key={field.id} className="text-sm text-slate-600">
+                                {field.label}: {values[field.id] || "Not provided"}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       ))}
-                  </ul>
-                </div>
-
-                <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  {assessmentSteps
-                    .filter((step) => step.id !== "review-submit")
-                    .map((step) => (
-                      <div key={step.id}>
-                        <p className="text-sm font-semibold text-slate-800">{step.title}</p>
-                        <ul className="mt-1 space-y-1">
-                          {step.fields.map((field) => (
-                            <li key={field.id} className="text-sm text-slate-600">
-                              {field.label}: {values[field.id] || "Not provided"}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {activeStep.fields.map((field) => (
-                  <label key={field.id} className="block">
-                    <span className="mb-1 block text-sm font-medium text-slate-700">
-                      {field.label}
-                    </span>
-                    {field.type === "select" ? (
-                      <select
-                        value={values[field.id] ?? ""}
-                        onChange={(event) =>
-                          setValues((prev) => ({
-                            ...prev,
-                            [field.id]: event.target.value,
-                          }))
-                        }
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none ring-blue-500 focus:ring-2"
-                      >
-                        <option value="">Select an option</option>
-                        {field.options?.map((option) => (
-                          <option key={option} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <input
-                        type={field.type}
-                        value={values[field.id] ?? ""}
-                        placeholder={field.placeholder}
-                        onChange={(event) =>
-                          setValues((prev) => ({
-                            ...prev,
-                            [field.id]: event.target.value,
-                          }))
-                        }
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none ring-blue-500 focus:ring-2"
-                      />
-                    )}
-                  </label>
-                ))}
-              </div>
-            )}
-
-            {isGenerated && (
-              <div className="mt-4 space-y-2 rounded-xl border border-blue-100 bg-blue-50/70 p-4">
-                <p className="text-sm font-medium text-blue-900">Recommendations</p>
-                {recommendations.map((item) => (
-                  <div key={item.title} className="rounded-lg border border-blue-100 bg-white p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-slate-900">{item.title}</p>
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
-                        {item.priority}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm text-slate-600">{item.explanation}</p>
                   </div>
-                ))}
-                <p className="mt-1 text-xs text-slate-600">
-                  TODO: Replace local rules with backend recommendation service when available.
-                </p>
-              </div>
-            )}
-
-            <div className="mt-6 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={onBack}
-                  disabled={currentStep === 0}
-                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Back
-                </button>
-                <button
-                  type="button"
-                  onClick={onSaveProgress}
-                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  Save Progress
-                </button>
-              </div>
-              {isReviewStep ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRecommendations(generateRecommendations(values));
-                    setIsGenerated(true);
-                  }}
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
-                >
-                  Generate Recommendations
-                </button>
+                </div>
               ) : (
-                <button
-                  type="button"
-                  onClick={onNext}
-                  disabled={!canContinue}
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Next
-                </button>
+                <div className="space-y-4">
+                  {activeStep.fields.map((field) => (
+                    <label key={field.id} className="block">
+                      <span className="mb-1 block text-sm font-medium text-slate-700">
+                        {field.label}
+                      </span>
+                      {field.type === "select" ? (
+                        <select
+                          value={values[field.id] ?? ""}
+                          onChange={(event) =>
+                            setValues((prev) => ({
+                              ...prev,
+                              [field.id]: event.target.value,
+                            }))
+                          }
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none ring-blue-500 focus:ring-2"
+                        >
+                          <option value="">Select an option</option>
+                          {field.options?.map((option) => (
+                            <option key={option} value={option}>
+                              {option}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          type={field.type}
+                          value={values[field.id] ?? ""}
+                          placeholder={field.placeholder}
+                          onChange={(event) =>
+                            setValues((prev) => ({
+                              ...prev,
+                              [field.id]: event.target.value,
+                            }))
+                          }
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none ring-blue-500 focus:ring-2"
+                        />
+                      )}
+                    </label>
+                  ))}
+                </div>
+              )}
+
+              {isGenerated && (
+                <div className="mt-4 space-y-2 rounded-xl border border-blue-100 bg-blue-50/70 p-4">
+                  <p className="text-sm font-medium text-blue-900">Recommendations</p>
+                  {recommendations.map((item) => (
+                    <div key={item.title} className="rounded-lg border border-blue-100 bg-white p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-semibold text-slate-900">{item.title}</p>
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+                          {item.priority}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-sm text-slate-600">{item.explanation}</p>
+                    </div>
+                  ))}
+                  <p className="mt-1 text-xs text-slate-600">
+                    TODO: Replace local rules with backend recommendation service when available.
+                  </p>
+                </div>
               )}
             </div>
-            {lastSavedAt && (
-              <p className="mt-2 text-xs text-slate-500">Progress saved at {lastSavedAt}.</p>
-            )}
+
+            <div className="sticky bottom-0 z-10 border-t border-slate-200 bg-white px-4 py-4 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={onBack}
+                    disabled={currentStep === 0}
+                    className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onSaveProgress}
+                    className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Save Progress
+                  </button>
+                </div>
+                {isReviewStep ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRecommendations(generateRecommendations(values));
+                      setIsGenerated(true);
+                    }}
+                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+                  >
+                    Generate Recommendations
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onNext}
+                    disabled={!canContinue}
+                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                )}
+              </div>
+              {lastSavedAt && <p className="mt-2 text-xs text-slate-500">Progress saved at {lastSavedAt}.</p>}
+            </div>
           </div>
         </div>
       )}
