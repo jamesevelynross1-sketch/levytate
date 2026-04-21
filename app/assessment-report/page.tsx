@@ -36,14 +36,22 @@ export default function AssessmentReportPage() {
 
   useEffect(() => {
     if (!reportKey) return;
-    const stored = sessionStorage.getItem(reportKey);
-    if (!stored) return;
+    // TODO: Replace client storage lookup with backend report fetch by key.
+    console.info("[AssessmentReport] attempting payload read", { reportKey });
+    const stored = localStorage.getItem(reportKey) ?? sessionStorage.getItem(reportKey);
+    if (!stored) {
+      console.warn("[AssessmentReport] payload read missing", { reportKey });
+      return;
+    }
     try {
       const parsed = JSON.parse(stored) as ReportPayload;
       setReport(parsed);
       setIsReadyToPrint(true);
+      localStorage.removeItem(reportKey);
       sessionStorage.removeItem(reportKey);
+      console.info("[AssessmentReport] payload read success", { reportKey });
     } catch {
+      console.error("[AssessmentReport] payload read failed (invalid JSON)", { reportKey });
       setReport(null);
     }
   }, [reportKey]);

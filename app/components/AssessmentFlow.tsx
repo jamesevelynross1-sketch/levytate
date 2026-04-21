@@ -425,9 +425,17 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
     };
 
     const reportKey = `mat-levy-report-${Date.now()}`;
-    sessionStorage.setItem(reportKey, JSON.stringify(reportPayload));
+    try {
+      localStorage.setItem(reportKey, JSON.stringify(reportPayload));
+      console.info("[AssessmentReport] payload write success", { reportKey, storage: "localStorage" });
+    } catch (error) {
+      console.error("[AssessmentReport] payload write failed", { reportKey, error });
+      setIsDownloadingReport(false);
+      return;
+    }
 
-    // TODO: Replace sessionStorage handoff with real backend PDF generation endpoint.
+    // TODO: Replace localStorage handoff with backend-persisted report retrieval.
+    console.info("[AssessmentReport] opening printable route", { reportKey });
     window.open(`/assessment-report?reportKey=${encodeURIComponent(reportKey)}`, "_blank", "noopener,noreferrer");
     setIsDownloadingReport(false);
   };
