@@ -158,15 +158,6 @@ function parseNumber(value?: string): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
 function clampScore(value: number, max: number): number {
   return Math.max(0, Math.min(max, value));
 }
@@ -410,143 +401,35 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
 
     const printableRecommendations =
       recommendations.length > 0 ? recommendations : generateRecommendations(values);
-    const groupedRecommendations: Record<RecommendationPriority, Recommendation[]> = {
-      High: printableRecommendations.filter((item) => item.priority === "High"),
-      Medium: printableRecommendations.filter((item) => item.priority === "Medium"),
-      Low: printableRecommendations.filter((item) => item.priority === "Low"),
-    };
     const filledSteps = assessmentSteps.filter((step) => step.id !== "review-submit");
-    const generatedDate = new Date().toLocaleString();
+    const reportPayload = {
+      title: "MAT Levy Assessment Report",
+      trustName: matName,
+      generatedDate: new Date().toLocaleString(),
+      overallScore,
+      ratingLabel,
+      sectionScores: filledSteps.map((step) => ({
+        sectionId: step.id,
+        sectionTitle: step.title,
+        score: sectionScores[step.id] ?? 0,
+        maxScore: sectionMaxScores[step.id] ?? 0,
+      })),
+      summaryInputs: filledSteps.map((step) => ({
+        sectionTitle: step.title,
+        items: step.fields.map((field) => ({
+          label: field.label,
+          value: values[field.id] || "Not provided",
+        })),
+      })),
+      recommendations: printableRecommendations,
+    };
 
-    const sectionScoresHtml = filledSteps
-      .map((step) => {
-        const score = sectionScores[step.id] ?? 0;
-        const max = sectionMaxScores[step.id] ?? 0;
-        return `<li><strong>${escapeHtml(step.title)}:</strong> ${score}/${max}</li>`;
-      })
-      .join("");
+    const reportKey = `mat-levy-report-${Date.now()}`;
+    sessionStorage.setItem(reportKey, JSON.stringify(reportPayload));
 
-    const keyInputsHtml = filledSteps
-      .map((step) => {
-        const fieldsHtml = step.fields
-          .map(
-            (field) =>
-              `<li><strong>${escapeHtml(field.label)}:</strong> ${escapeHtml(values[field.id] || "Not provided")}</li>`
-          )
-          .join("");
-        return `<section class="card"><h3>${escapeHtml(step.title)}</h3><ul>${fieldsHtml}</ul></section>`;
-      })
-      .join("");
-
-    const recommendationsHtml = (Object.keys(groupedRecommendations) as RecommendationPriority[])
-      .map((priority) => {
-        const items = groupedRecommendations[priority];
-        if (items.length === 0) return "";
-        const cards = items
-          .map(
-            (item) => `<article class="card">
-              <h3>${escapeHtml(item.title)}</h3>
-              <p>${escapeHtml(item.explanation)}</p>
-            </article>`
-          )
-          .join("");
-        return `<section class="priority-group">
-          <div class="row">
-            <h3>${escapeHtml(priority)} Priority</h3>
-            <span class="pill">${items.length}</span>
-          </div>
-          <div class="grid">${cards}</div>
-        </section>`;
-      })
-      .join("");
-
-    const reportWindow = window.open("", "_blank", "noopener,noreferrer");
-    if (!reportWindow) {
-      setIsDownloadingReport(false);
-      return;
-    }
-
-    // TODO: Replace print-window export with true PDF generation service.
-    reportWindow.document.write(`<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <title>MAT Levy Assessment Report</title>
-    <style>
-      body { font-family: Inter, Arial, sans-serif; margin: 0; padding: 28px; color: #0f172a; background: #f8fafc; }
-      h1 { margin: 0; font-size: 30px; line-height: 1.2; }
-      h2 { margin: 0 0 12px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #475569; }
-      h3 { margin: 0; font-size: 15px; line-height: 1.4; }
-      p, li { font-size: 13px; line-height: 1.65; color: #334155; margin: 0; }
-      .wrap { max-width: 920px; margin: 0 auto; }
-      .hero { background: linear-gradient(135deg, #ffffff, #eff6ff); border: 1px solid #dbeafe; border-radius: 14px; padding: 20px; }
-      .meta-grid { margin-top: 14px; display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .meta-item { border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff; padding: 10px 12px; }
-      .meta-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #64748b; }
-      .meta-value { margin-top: 3px; font-size: 16px; font-weight: 600; color: #0f172a; }
-      .score { font-size: 40px; font-weight: 700; color: #0f172a; line-height: 1.1; }
-      .rating { display: inline-block; margin-top: 4px; padding: 6px 10px; background: #e2e8f0; border-radius: 999px; font-weight: 600; font-size: 12px; }
-      .section { margin-top: 16px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; }
-      .grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; background: #fff; }
-      .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-      .pill { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f1f5f9; }
-      .priority-group + .priority-group { margin-top: 14px; }
-      ul { margin: 8px 0 0; padding-left: 18px; }
-      @media print {
-        body { background: #fff; padding: 10px; }
-        .section, .hero, .card, .meta-item, .priority-group { break-inside: avoid; page-break-inside: avoid; }
-      }
-    </style>
-  </head>
-  <body>
-    <div class="wrap">
-      <div class="hero">
-        <h2>Report Summary</h2>
-        <h1>MAT Levy Assessment Report</h1>
-        <div class="meta-grid">
-          <div class="meta-item">
-            <p class="meta-label">Trust Name</p>
-            <p class="meta-value">${escapeHtml(matName)}</p>
-          </div>
-          <div class="meta-item">
-            <p class="meta-label">Generated Date</p>
-            <p class="meta-value">${escapeHtml(generatedDate)}</p>
-          </div>
-          <div class="meta-item">
-            <p class="meta-label">Overall Score</p>
-            <p class="score">${overallScore}<span style="font-size:20px;color:#64748b;">/100</span></p>
-          </div>
-          <div class="meta-item">
-            <p class="meta-label">Rating</p>
-            <p class="rating">${escapeHtml(ratingLabel)}</p>
-          </div>
-        </div>
-      </div>
-
-      <section class="section">
-        <h2>Section Scores</h2>
-        <ul>${sectionScoresHtml}</ul>
-      </section>
-
-      <section class="section">
-        <h2>Key Inputs</h2>
-        <div class="grid">${keyInputsHtml}</div>
-      </section>
-
-      <section class="section">
-        <h2>Recommendations</h2>
-        ${recommendationsHtml}
-      </section>
-    </div>
-  </body>
-</html>`);
-    reportWindow.document.close();
-    reportWindow.focus();
-    setTimeout(() => {
-      reportWindow.print();
-      setIsDownloadingReport(false);
-    }, 250);
+    // TODO: Replace sessionStorage handoff with real backend PDF generation endpoint.
+    window.open(`/assessment-report?reportKey=${encodeURIComponent(reportKey)}`, "_blank", "noopener,noreferrer");
+    setIsDownloadingReport(false);
   };
 
   return (
