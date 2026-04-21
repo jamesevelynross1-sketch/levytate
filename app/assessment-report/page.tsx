@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
-type RecommendationPriority = "High" | "Medium" | "Low";
+type StrategyPriority = "Immediate Actions (0–3 months)" | "Strategic Actions (3–12 months)" | "Structural Improvements (12+ months)";
 
 type ReportPayload = {
   title: string;
@@ -11,6 +11,12 @@ type ReportPayload = {
   generatedDate: string;
   overallScore: number;
   ratingLabel: string;
+  scenario: "Conservative" | "Balanced" | "Aggressive";
+  projectedImpact: {
+    utilisationIncrease: string;
+    fundingRiskReduction: string;
+    additionalStarts: string;
+  };
   sectionScores: Array<{
     sectionId: string;
     sectionTitle: string;
@@ -21,10 +27,14 @@ type ReportPayload = {
     sectionTitle: string;
     items: Array<{ label: string; value: string }>;
   }>;
-  recommendations: Array<{
+  strategyActions: Array<{
     title: string;
-    explanation: string;
-    priority: RecommendationPriority;
+    whyItMatters: string;
+    estimatedImpact: string;
+    effort: "Low" | "Medium" | "High";
+    owner: "CFO" | "HR" | "Ops";
+    timeline: string;
+    tier: StrategyPriority;
   }>;
 };
 
@@ -66,12 +76,24 @@ export default function AssessmentReportPage() {
     return () => window.cancelAnimationFrame(rafId);
   }, [isReadyToPrint, report]);
 
-  const groupedRecommendations = useMemo(() => {
-    if (!report) return { High: [], Medium: [], Low: [] } as Record<RecommendationPriority, ReportPayload["recommendations"]>;
+  const groupedActions = useMemo(() => {
+    if (!report) {
+      return {
+        "Immediate Actions (0–3 months)": [],
+        "Strategic Actions (3–12 months)": [],
+        "Structural Improvements (12+ months)": [],
+      } as Record<StrategyPriority, ReportPayload["strategyActions"]>;
+    }
     return {
-      High: report.recommendations.filter((item) => item.priority === "High"),
-      Medium: report.recommendations.filter((item) => item.priority === "Medium"),
-      Low: report.recommendations.filter((item) => item.priority === "Low"),
+      "Immediate Actions (0–3 months)": report.strategyActions.filter(
+        (item) => item.tier === "Immediate Actions (0–3 months)"
+      ),
+      "Strategic Actions (3–12 months)": report.strategyActions.filter(
+        (item) => item.tier === "Strategic Actions (3–12 months)"
+      ),
+      "Structural Improvements (12+ months)": report.strategyActions.filter(
+        (item) => item.tier === "Structural Improvements (12+ months)"
+      ),
     };
   }, [report]);
 
@@ -129,6 +151,25 @@ export default function AssessmentReportPage() {
         </ul>
       </section>
 
+      <section className="mt-4 rounded-2xl border border-blue-100 bg-blue-50/40 p-5 print:break-inside-avoid">
+        <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">Projected Impact</h2>
+        <p className="mt-1 text-sm text-slate-700">Scenario: {report.scenario}</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-lg border border-blue-100 bg-white p-3">
+            <p className="text-xs uppercase tracking-wide text-slate-500">Levy Utilisation</p>
+            <p className="mt-1 text-lg font-semibold text-slate-900">{report.projectedImpact.utilisationIncrease}</p>
+          </div>
+          <div className="rounded-lg border border-blue-100 bg-white p-3">
+            <p className="text-xs uppercase tracking-wide text-slate-500">Funding at Risk Reduced</p>
+            <p className="mt-1 text-lg font-semibold text-slate-900">{report.projectedImpact.fundingRiskReduction}</p>
+          </div>
+          <div className="rounded-lg border border-blue-100 bg-white p-3">
+            <p className="text-xs uppercase tracking-wide text-slate-500">Additional Starts</p>
+            <p className="mt-1 text-lg font-semibold text-slate-900">{report.projectedImpact.additionalStarts}</p>
+          </div>
+        </div>
+      </section>
+
       <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-5">
         <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">Summary Inputs</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -148,23 +189,29 @@ export default function AssessmentReportPage() {
       </section>
 
       <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">Recommendations</h2>
-        {(Object.keys(groupedRecommendations) as RecommendationPriority[]).map((priority) => {
-          const items = groupedRecommendations[priority];
+        <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">Levy Strategy Plan</h2>
+        {(Object.keys(groupedActions) as StrategyPriority[]).map((tier) => {
+          const items = groupedActions[tier];
           if (!items.length) return null;
           return (
-            <div key={priority} className="mt-4">
+            <div key={tier} className="mt-4">
               <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-base font-semibold text-slate-900">{priority} Priority</h3>
+                <h3 className="text-base font-semibold text-slate-900">{tier}</h3>
                 <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
                   {items.length}
                 </span>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 {items.map((item) => (
-                  <article key={`${priority}-${item.title}`} className="rounded-lg border border-slate-200 bg-slate-50 p-3 print:break-inside-avoid">
+                  <article key={`${tier}-${item.title}`} className="rounded-lg border border-slate-200 bg-slate-50 p-3 print:break-inside-avoid">
                     <h4 className="text-sm font-semibold text-slate-900">{item.title}</h4>
-                    <p className="mt-1 text-sm text-slate-700">{item.explanation}</p>
+                    <p className="mt-1 text-sm text-slate-700">{item.whyItMatters}</p>
+                    <div className="mt-2 space-y-1 text-sm text-slate-700">
+                      <p><span className="font-medium">Estimated impact:</span> {item.estimatedImpact}</p>
+                      <p><span className="font-medium">Effort:</span> {item.effort}</p>
+                      <p><span className="font-medium">Owner:</span> {item.owner}</p>
+                      <p><span className="font-medium">Timeline:</span> {item.timeline}</p>
+                    </div>
                   </article>
                 ))}
               </div>

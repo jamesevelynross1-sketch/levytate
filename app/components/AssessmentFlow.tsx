@@ -25,12 +25,25 @@ type AssessmentStep = {
 
 type AssessmentValues = Record<string, string>;
 type SectionScores = Record<string, number>;
-type RecommendationPriority = "High" | "Medium" | "Low";
+type StrategyPriority = "Immediate Actions (0–3 months)" | "Strategic Actions (3–12 months)" | "Structural Improvements (12+ months)";
+type EffortLevel = "Low" | "Medium" | "High";
+type ActionOwner = "CFO" | "HR" | "Ops";
+type ScenarioMode = "Conservative" | "Balanced" | "Aggressive";
 
-type Recommendation = {
+type StrategyAction = {
   title: string;
-  explanation: string;
-  priority: RecommendationPriority;
+  whyItMatters: string;
+  estimatedImpact: string;
+  effort: EffortLevel;
+  owner: ActionOwner;
+  timeline: string;
+  tier: StrategyPriority;
+};
+
+type ProjectedImpact = {
+  utilisationIncrease: string;
+  fundingRiskReduction: string;
+  additionalStarts: string;
 };
 
 const sectionMaxScores: Record<string, number> = {
@@ -255,14 +268,14 @@ function getRatingBadgeClass(rating: string): string {
   return "bg-emerald-100 text-emerald-700 border border-emerald-200";
 }
 
-function getPriorityBadgeClass(priority: RecommendationPriority): string {
-  if (priority === "High") return "bg-rose-100 text-rose-700 border border-rose-200";
-  if (priority === "Medium") return "bg-amber-100 text-amber-700 border border-amber-200";
-  return "bg-slate-100 text-slate-700 border border-slate-200";
+function getTierBadgeClass(tier: StrategyPriority): string {
+  if (tier === "Immediate Actions (0–3 months)") return "bg-rose-100 text-rose-700 border border-rose-200";
+  if (tier === "Strategic Actions (3–12 months)") return "bg-blue-100 text-blue-700 border border-blue-200";
+  return "bg-violet-100 text-violet-700 border border-violet-200";
 }
 
-function generateRecommendations(values: AssessmentValues): Recommendation[] {
-  const recommendations: Recommendation[] = [];
+function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
+  const actions: StrategyAction[] = [];
   const utilisationBand = values.utilisationBand;
   const providerCount = parseNumber(values.providerCount);
   const providerRating = values.providerRating;
@@ -272,60 +285,132 @@ function generateRecommendations(values: AssessmentValues): Recommendation[] {
   const activeApprentices = parseNumber(values.activeApprentices);
 
   if (utilisationBand === "<50%" || utilisationBand === "50-70%") {
-    recommendations.push({
+    actions.push({
       title: "Increase apprenticeship uptake in central roles",
-      explanation:
-        "Current levy utilisation suggests spare capacity. Focus on hard-to-fill central service and support roles first.",
-      priority: "High",
+      whyItMatters:
+        "Levy utilisation is currently below target, leaving potential funding value unused in your existing operating model.",
+      estimatedImpact: "Utilisation +6% to +10%; up to £140k protected from expiry",
+      effort: "Medium",
+      owner: "CFO",
+      timeline: "0-3 months",
+      tier: "Immediate Actions (0–3 months)",
     });
   }
 
   if (levyFunds > 0 && annualSpend / levyFunds < 0.7) {
-    recommendations.push({
+    actions.push({
       title: "Prioritise starts before expiry deadlines",
-      explanation:
-        "A lower spend-to-funds ratio indicates a risk of levy expiry. Bring forward planned starts for upcoming cohorts.",
-      priority: "High",
-    });
-  }
-
-  if (providerCount >= 7) {
-    recommendations.push({
-      title: "Consolidate provider strategy",
-      explanation:
-        "Provider usage appears fragmented. Rationalising to a smaller high-performing panel can improve consistency and oversight.",
-      priority: "Medium",
-    });
-  }
-
-  if (providerRating === "Requires improvement") {
-    recommendations.push({
-      title: "Launch provider quality improvement plan",
-      explanation:
-        "Current provider performance needs attention. Introduce quarterly quality reviews and explicit outcome targets.",
-      priority: "High",
+      whyItMatters:
+        "Spend trajectory indicates elevated funding-at-risk. Fast-tracking near-ready cohorts reduces avoidable levy loss.",
+      estimatedImpact: "Funding at risk reduced by £80k-£220k",
+      effort: "Low",
+      owner: "Ops",
+      timeline: "0-3 months",
+      tier: "Immediate Actions (0–3 months)",
     });
   }
 
   if (schools > 0 && activeApprentices / schools < 5) {
-    recommendations.push({
-      title: "Expand apprenticeship activity across schools",
-      explanation:
-        "Activity per school is low. Set local participation targets with school leaders and monitor monthly pipeline health.",
-      priority: "Medium",
+    actions.push({
+      title: "Target low-activity schools with focused start campaigns",
+      whyItMatters:
+        "Apprenticeship participation per school is below expected levels, limiting system-wide levy conversion.",
+      estimatedImpact: "+20 to +45 additional starts over 2 terms",
+      effort: "Medium",
+      owner: "HR",
+      timeline: "3-12 months",
+      tier: "Strategic Actions (3–12 months)",
     });
   }
 
-  if (recommendations.length === 0) {
-    recommendations.push({
-      title: "Maintain current delivery cadence",
-      explanation:
-        "Assessment results are strong. Continue current strategy and focus on incremental optimisation opportunities.",
-      priority: "Low",
+  if (values.priorityTheme === "SEND capability") {
+    actions.push({
+      title: "Expand SEND-focused apprenticeship pathways",
+      whyItMatters:
+        "Your stated strategic priority is SEND capability, which requires a dedicated workforce pipeline plan.",
+      estimatedImpact: "Improved SEND staffing resilience; utilisation +3% to +5%",
+      effort: "High",
+      owner: "HR",
+      timeline: "3-12 months",
+      tier: "Strategic Actions (3–12 months)",
     });
   }
 
-  return recommendations;
+  if (providerCount >= 7) {
+    actions.push({
+      title: "Consolidate provider strategy",
+      whyItMatters:
+        "Current provider footprint is fragmented, increasing governance overhead and reducing delivery consistency.",
+      estimatedImpact: "Operational efficiency gains; quality stability across cohorts",
+      effort: "High",
+      owner: "Ops",
+      timeline: "12+ months",
+      tier: "Structural Improvements (12+ months)",
+    });
+  }
+
+  if (providerRating === "Requires improvement") {
+    actions.push({
+      title: "Redesign provider performance framework",
+      whyItMatters:
+        "Current provider quality indicators are below desired standard and require structural oversight improvements.",
+      estimatedImpact: "Higher completion outcomes and reduced delivery risk",
+      effort: "High",
+      owner: "Ops",
+      timeline: "12+ months",
+      tier: "Structural Improvements (12+ months)",
+    });
+  }
+
+  if (values.priorityTheme === "Leadership pipeline") {
+    actions.push({
+      title: "Develop central services progression pathways",
+      whyItMatters:
+        "Leadership pipeline focus requires sustained pathways from entry roles into advanced standards and management routes.",
+      estimatedImpact: "Stronger internal progression; +2% to +4% utilisation uplift",
+      effort: "Medium",
+      owner: "HR",
+      timeline: "3-12 months",
+      tier: "Strategic Actions (3–12 months)",
+    });
+  }
+
+  if (actions.length === 0) {
+    actions.push({
+      title: "Maintain current trajectory with quarterly recalibration",
+      whyItMatters:
+        "Current indicators are stable. Planned governance checkpoints will preserve performance while identifying incremental gains.",
+      estimatedImpact: "Utilisation +1% to +2% over 12 months",
+      effort: "Low",
+      owner: "CFO",
+      timeline: "3-12 months",
+      tier: "Strategic Actions (3–12 months)",
+    });
+  }
+
+  return actions;
+}
+
+function buildProjectedImpact(values: AssessmentValues, scenario: ScenarioMode): ProjectedImpact {
+  const utilisationBand = values.utilisationBand;
+  const levyFunds = parseNumber(values.levyFunds);
+  const annualSpend = parseNumber(values.annualSpend);
+  const fundingAtRisk = Math.max(0, levyFunds - annualSpend);
+  const startsBase = Math.max(12, Math.round(parseNumber(values.newStartsQuarter) * 0.6));
+
+  const baseUtilisationIncrease =
+    utilisationBand === "<50%" ? 12 : utilisationBand === "50-70%" ? 8 : utilisationBand === "70-85%" ? 5 : 3;
+
+  const multiplier = scenario === "Aggressive" ? 1.35 : scenario === "Conservative" ? 0.75 : 1;
+  const utilisationDelta = Math.max(1, Math.round(baseUtilisationIncrease * multiplier));
+  const riskReduction = Math.round(fundingAtRisk * (0.18 * multiplier));
+  const additionalStarts = Math.max(8, Math.round(startsBase * multiplier));
+
+  return {
+    utilisationIncrease: `+${utilisationDelta}%`,
+    fundingRiskReduction: `£${riskReduction.toLocaleString()}`,
+    additionalStarts: additionalStarts.toLocaleString(),
+  };
 }
 
 export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
@@ -334,7 +419,8 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
   const [values, setValues] = useState<AssessmentValues>({});
   const [sectionScores, setSectionScores] = useState<SectionScores>({});
   const [isGenerated, setIsGenerated] = useState(false);
-  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
+  const [strategyActions, setStrategyActions] = useState<StrategyAction[]>([]);
+  const [scenario, setScenario] = useState<ScenarioMode>("Balanced");
   const [isDownloadingReport, setIsDownloadingReport] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
 
@@ -354,6 +440,15 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
     return typeof value === "string" && value.trim().length > 0;
   });
   const canContinue = isReviewStep || requiredFieldsFilled;
+  const projectedImpact = useMemo(() => buildProjectedImpact(values, scenario), [values, scenario]);
+  const groupedActions = useMemo(() => {
+    const source = strategyActions;
+    return {
+      "Immediate Actions (0–3 months)": source.filter((item) => item.tier === "Immediate Actions (0–3 months)"),
+      "Strategic Actions (3–12 months)": source.filter((item) => item.tier === "Strategic Actions (3–12 months)"),
+      "Structural Improvements (12+ months)": source.filter((item) => item.tier === "Structural Improvements (12+ months)"),
+    } satisfies Record<StrategyPriority, StrategyAction[]>;
+  }, [strategyActions]);
 
   const closeModal = () => {
     setIsOpen(false);
@@ -361,7 +456,8 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
     setValues({});
     setSectionScores({});
     setIsGenerated(false);
-    setRecommendations([]);
+    setStrategyActions([]);
+    setScenario("Balanced");
     setIsDownloadingReport(false);
     setLastSavedAt(null);
   };
@@ -399,8 +495,7 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
   const onDownloadReport = () => {
     setIsDownloadingReport(true);
 
-    const printableRecommendations =
-      recommendations.length > 0 ? recommendations : generateRecommendations(values);
+    const printableActions = strategyActions.length > 0 ? strategyActions : buildStrategyActions(values);
     const filledSteps = assessmentSteps.filter((step) => step.id !== "review-submit");
     const reportPayload = {
       title: "MAT Levy Assessment Report",
@@ -408,6 +503,8 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
       generatedDate: new Date().toLocaleString(),
       overallScore,
       ratingLabel,
+      scenario,
+      projectedImpact,
       sectionScores: filledSteps.map((step) => ({
         sectionId: step.id,
         sectionTitle: step.title,
@@ -421,7 +518,7 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
           value: values[field.id] || "Not provided",
         })),
       })),
-      recommendations: printableRecommendations,
+      strategyActions: printableActions,
     };
 
     const reportKey = `mat-levy-report-${Date.now()}`;
@@ -551,6 +648,44 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                       ))}
                     </div>
                   </div>
+
+                  <div className="rounded-xl border border-slate-200 bg-white p-4">
+                    <p className="text-sm font-semibold text-slate-900">Scenario</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {(["Conservative", "Balanced", "Aggressive"] as ScenarioMode[]).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => setScenario(mode)}
+                          className={`rounded-full px-3 py-1.5 text-sm font-medium ${
+                            scenario === mode
+                              ? "bg-blue-600 text-white"
+                              : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                          }`}
+                        >
+                          {mode}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-4">
+                    <p className="text-sm font-semibold text-slate-900">Projected Impact</p>
+                    <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                      <div className="rounded-lg border border-blue-100 bg-white p-3">
+                        <p className="text-xs uppercase tracking-wide text-slate-500">Levy Utilisation</p>
+                        <p className="mt-1 text-lg font-semibold text-slate-900">{projectedImpact.utilisationIncrease}</p>
+                      </div>
+                      <div className="rounded-lg border border-blue-100 bg-white p-3">
+                        <p className="text-xs uppercase tracking-wide text-slate-500">Funding at Risk Reduced</p>
+                        <p className="mt-1 text-lg font-semibold text-slate-900">{projectedImpact.fundingRiskReduction}</p>
+                      </div>
+                      <div className="rounded-lg border border-blue-100 bg-white p-3">
+                        <p className="text-xs uppercase tracking-wide text-slate-500">Additional Starts</p>
+                        <p className="mt-1 text-lg font-semibold text-slate-900">{projectedImpact.additionalStarts}</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -599,26 +734,41 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
               {isGenerated && (
                 <div className="mt-6 rounded-2xl border border-blue-100 bg-gradient-to-b from-blue-50/60 to-white p-5">
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">
-                    Recommendation Report
+                    Strategy Document
                   </p>
-                  <p className="mt-1 text-lg font-semibold text-slate-900">Recommendations</p>
-                  <div className="mt-4 space-y-3">
-                  {recommendations.map((item) => (
-                    <div key={item.title} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-base font-semibold text-slate-900">{item.title}</p>
-                        <span
-                          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${getPriorityBadgeClass(item.priority)}`}
-                        >
-                          {item.priority}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-sm leading-6 text-slate-600">{item.explanation}</p>
-                    </div>
-                  ))}
+                  <p className="mt-1 text-lg font-semibold text-slate-900">Levy Strategy Plan</p>
+                  <div className="mt-4 space-y-5">
+                    {(Object.keys(groupedActions) as StrategyPriority[]).map((tier) => {
+                      const items = groupedActions[tier];
+                      if (!items.length) return null;
+                      return (
+                        <section key={tier}>
+                          <div className="mb-2 flex items-center justify-between">
+                            <p className="text-sm font-semibold text-slate-900">{tier}</p>
+                            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${getTierBadgeClass(tier)}`}>
+                              {items.length} actions
+                            </span>
+                          </div>
+                          <div className="space-y-3">
+                            {items.map((item) => (
+                              <article key={`${tier}-${item.title}`} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                                <p className="text-base font-semibold text-slate-900">{item.title}</p>
+                                <p className="mt-2 text-sm leading-6 text-slate-700">{item.whyItMatters}</p>
+                                <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+                                  <p><span className="font-medium text-slate-800">Estimated impact:</span> {item.estimatedImpact}</p>
+                                  <p><span className="font-medium text-slate-800">Effort:</span> {item.effort}</p>
+                                  <p><span className="font-medium text-slate-800">Owner:</span> {item.owner}</p>
+                                  <p><span className="font-medium text-slate-800">Timeline:</span> {item.timeline}</p>
+                                </div>
+                              </article>
+                            ))}
+                          </div>
+                        </section>
+                      );
+                    })}
                   </div>
                   <p className="mt-1 text-xs text-slate-600">
-                    TODO: Replace local rules with backend recommendation service when available.
+                    TODO: Replace rule-based strategy generation with configurable planning logic from backend.
                   </p>
                 </div>
               )}
@@ -656,12 +806,12 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                     <button
                       type="button"
                       onClick={() => {
-                        setRecommendations(generateRecommendations(values));
+                        setStrategyActions(buildStrategyActions(values));
                         setIsGenerated(true);
                       }}
                       className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
                     >
-                      Generate Recommendations
+                      Generate Strategy Plan
                     </button>
                   </div>
                 ) : (
