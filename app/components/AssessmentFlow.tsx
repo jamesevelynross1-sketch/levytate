@@ -25,7 +25,10 @@ type AssessmentStep = {
 
 type AssessmentValues = Record<string, string>;
 type SectionScores = Record<string, number>;
-type StrategyPriority = "Immediate Actions (0–3 months)" | "Strategic Actions (3–12 months)" | "Structural Improvements (12+ months)";
+type StrategyPriority =
+  | "Immediate Actions (0–3 months)"
+  | "Strategic Actions (3–12 months)"
+  | "Structural Improvements (12+ months)";
 type EffortLevel = "Low" | "Medium" | "High";
 type ActionOwner = "CFO" | "HR" | "Ops";
 type ScenarioMode = "Conservative" | "Balanced" | "Aggressive";
@@ -86,9 +89,24 @@ const assessmentSteps: AssessmentStep[] = [
     title: "Organisation Profile",
     description: "Capture key organisational details for baseline benchmarking.",
     fields: [
-      { id: "orgName", label: "Organisation Name", type: "text", placeholder: "Enter MAT name" },
-      { id: "region", label: "Region", type: "select", options: ["North", "Midlands", "South"] },
-      { id: "totalSchools", label: "Total Schools", type: "number", placeholder: "e.g. 32" },
+      {
+        id: "orgName",
+        label: "Organisation Name",
+        type: "text",
+        placeholder: "Enter MAT name",
+      },
+      {
+        id: "region",
+        label: "Region",
+        type: "select",
+        options: ["North", "Midlands", "South"],
+      },
+      {
+        id: "totalSchools",
+        label: "Total Schools",
+        type: "number",
+        placeholder: "e.g. 32",
+      },
     ],
   },
   {
@@ -96,14 +114,24 @@ const assessmentSteps: AssessmentStep[] = [
     title: "Levy Position",
     description: "Understand current levy balance and overall utilisation position.",
     fields: [
-      { id: "levyFunds", label: "Current Levy Funds (£)", type: "number", placeholder: "e.g. 2400000" },
+      {
+        id: "levyFunds",
+        label: "Current Levy Funds (£)",
+        type: "number",
+        placeholder: "e.g. 2400000",
+      },
       {
         id: "utilisationBand",
         label: "Current Utilisation Band",
         type: "select",
         options: ["<50%", "50-70%", "70-85%", "85%+"],
       },
-      { id: "annualSpend", label: "Annual Levy Spend (£)", type: "number", placeholder: "e.g. 1800000" },
+      {
+        id: "annualSpend",
+        label: "Annual Levy Spend (£)",
+        type: "number",
+        placeholder: "e.g. 1800000",
+      },
     ],
   },
   {
@@ -111,8 +139,18 @@ const assessmentSteps: AssessmentStep[] = [
     title: "Apprenticeship Activity",
     description: "Capture current participation and pipeline activity levels.",
     fields: [
-      { id: "activeApprentices", label: "Active Apprentices", type: "number", placeholder: "e.g. 430" },
-      { id: "newStartsQuarter", label: "New Starts (This Quarter)", type: "number", placeholder: "e.g. 68" },
+      {
+        id: "activeApprentices",
+        label: "Active Apprentices",
+        type: "number",
+        placeholder: "e.g. 430",
+      },
+      {
+        id: "newStartsQuarter",
+        label: "New Starts (This Quarter)",
+        type: "number",
+        placeholder: "e.g. 68",
+      },
       {
         id: "priorityStandard",
         label: "Primary Apprenticeship Standard",
@@ -126,7 +164,12 @@ const assessmentSteps: AssessmentStep[] = [
     title: "Workforce Planning",
     description: "Assess staffing demand and workforce planning readiness.",
     fields: [
-      { id: "criticalVacancies", label: "Critical Vacancies", type: "number", placeholder: "e.g. 27" },
+      {
+        id: "criticalVacancies",
+        label: "Critical Vacancies",
+        type: "number",
+        placeholder: "e.g. 27",
+      },
       {
         id: "planningHorizon",
         label: "Planning Horizon",
@@ -146,7 +189,12 @@ const assessmentSteps: AssessmentStep[] = [
     title: "Provider Performance",
     description: "Review delivery quality and confidence in provider outcomes.",
     fields: [
-      { id: "providerCount", label: "Active Providers", type: "number", placeholder: "e.g. 6" },
+      {
+        id: "providerCount",
+        label: "Active Providers",
+        type: "number",
+        placeholder: "e.g. 6",
+      },
       {
         id: "providerRating",
         label: "Overall Provider Rating",
@@ -178,7 +226,12 @@ const assessmentSteps: AssessmentStep[] = [
         type: "text",
         placeholder: "e.g. Increase utilisation above 90%",
       },
-      { id: "timeframeMonths", label: "Target Timeframe (Months)", type: "number", placeholder: "e.g. 12" },
+      {
+        id: "timeframeMonths",
+        label: "Target Timeframe (Months)",
+        type: "number",
+        placeholder: "e.g. 12",
+      },
     ],
   },
   {
@@ -286,14 +339,22 @@ function getRatingLabel(overallScore: number): string {
 }
 
 function getRatingBadgeClass(rating: string): string {
-  if (rating === "Under-utilised") return "bg-rose-100 text-rose-700 border border-rose-200";
-  if (rating === "Optimising") return "bg-amber-100 text-amber-700 border border-amber-200";
+  if (rating === "Under-utilised") {
+    return "bg-rose-100 text-rose-700 border border-rose-200";
+  }
+  if (rating === "Optimising") {
+    return "bg-amber-100 text-amber-700 border border-amber-200";
+  }
   return "bg-emerald-100 text-emerald-700 border border-emerald-200";
 }
 
 function getTierBadgeClass(tier: StrategyPriority): string {
-  if (tier === "Immediate Actions (0–3 months)") return "bg-rose-100 text-rose-700 border border-rose-200";
-  if (tier === "Strategic Actions (3–12 months)") return "bg-blue-100 text-blue-700 border border-blue-200";
+  if (tier === "Immediate Actions (0–3 months)") {
+    return "bg-rose-100 text-rose-700 border border-rose-200";
+  }
+  if (tier === "Strategic Actions (3–12 months)") {
+    return "bg-blue-100 text-blue-700 border border-blue-200";
+  }
   return "bg-violet-100 text-violet-700 border border-violet-200";
 }
 
@@ -317,7 +378,8 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
       impactUtilisationDelta: 8,
       impactFundingRiskReduction: 140000,
       impactAdditionalStarts: 28,
-      consequenceOfInaction: "Levy value continues to expire while central vacancies remain unresolved.",
+      consequenceOfInaction:
+        "Levy value continues to expire while central vacancies remain unresolved.",
       impactScore: "High",
       confidenceLevel: "High",
       quickRoi: "£90k-£140k protected within 90 days",
@@ -359,7 +421,8 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
       impactUtilisationDelta: 4,
       impactFundingRiskReduction: 70000,
       impactAdditionalStarts: 34,
-      consequenceOfInaction: "Low-activity schools continue to underuse levy and pipeline remains uneven.",
+      consequenceOfInaction:
+        "Low-activity schools continue to underuse levy and pipeline remains uneven.",
       impactScore: "Medium",
       confidenceLevel: "Medium",
       quickRoi: "20-45 starts added within 2 terms",
@@ -380,7 +443,8 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
       impactUtilisationDelta: 4,
       impactFundingRiskReduction: 45000,
       impactAdditionalStarts: 18,
-      consequenceOfInaction: "SEND workforce pressure persists and strategic capability gap widens.",
+      consequenceOfInaction:
+        "SEND workforce pressure persists and strategic capability gap widens.",
       impactScore: "Medium",
       confidenceLevel: "Medium",
       quickRoi: "Utilisation +3% to +5% over 2 quarters",
@@ -401,7 +465,8 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
       impactUtilisationDelta: 3,
       impactFundingRiskReduction: 55000,
       impactAdditionalStarts: 14,
-      consequenceOfInaction: "Provider fragmentation maintains avoidable quality and governance risk.",
+      consequenceOfInaction:
+        "Provider fragmentation maintains avoidable quality and governance risk.",
       impactScore: "Medium",
       confidenceLevel: "Medium",
       quickRoi: "Efficiency gains realised across 12 months",
@@ -422,7 +487,8 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
       impactUtilisationDelta: 3,
       impactFundingRiskReduction: 40000,
       impactAdditionalStarts: 12,
-      consequenceOfInaction: "Performance under-delivery compounds into completion and compliance risk.",
+      consequenceOfInaction:
+        "Performance under-delivery compounds into completion and compliance risk.",
       impactScore: "Medium",
       confidenceLevel: "Low",
       quickRoi: "Risk reduction stabilises within 2-3 terms",
@@ -443,7 +509,8 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
       impactUtilisationDelta: 3,
       impactFundingRiskReduction: 35000,
       impactAdditionalStarts: 16,
-      consequenceOfInaction: "Leadership shortages continue to rely on reactive external hiring.",
+      consequenceOfInaction:
+        "Leadership shortages continue to rely on reactive external hiring.",
       impactScore: "Medium",
       confidenceLevel: "Medium",
       quickRoi: "Progression gains visible within 2 terms",
@@ -464,7 +531,8 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
       impactUtilisationDelta: 2,
       impactFundingRiskReduction: 20000,
       impactAdditionalStarts: 10,
-      consequenceOfInaction: "Incremental value leakage continues without active optimisation.",
+      consequenceOfInaction:
+        "Incremental value leakage continues without active optimisation.",
       impactScore: "Low",
       confidenceLevel: "Low",
       quickRoi: "Steady +1% to +2% uplift over 12 months",
@@ -478,7 +546,10 @@ function buildStrategyActions(values: AssessmentValues): StrategyAction[] {
   return actions;
 }
 
-function buildProjectedImpact(values: AssessmentValues, scenario: ScenarioMode): ProjectedImpact {
+function buildProjectedImpact(
+  values: AssessmentValues,
+  scenario: ScenarioMode
+): ProjectedImpact {
   const utilisationBand = values.utilisationBand;
   const levyFunds = parseNumber(values.levyFunds);
   const annualSpend = parseNumber(values.annualSpend);
@@ -486,9 +557,17 @@ function buildProjectedImpact(values: AssessmentValues, scenario: ScenarioMode):
   const startsBase = Math.max(12, Math.round(parseNumber(values.newStartsQuarter) * 0.6));
 
   const baseUtilisationIncrease =
-    utilisationBand === "<50%" ? 12 : utilisationBand === "50-70%" ? 8 : utilisationBand === "70-85%" ? 5 : 3;
+    utilisationBand === "<50%"
+      ? 12
+      : utilisationBand === "50-70%"
+      ? 8
+      : utilisationBand === "70-85%"
+      ? 5
+      : 3;
 
-  const multiplier = scenario === "Aggressive" ? 1.35 : scenario === "Conservative" ? 0.75 : 1;
+  const multiplier =
+    scenario === "Aggressive" ? 1.35 : scenario === "Conservative" ? 0.75 : 1;
+
   const utilisationDelta = Math.max(1, Math.round(baseUtilisationIncrease * multiplier));
   const riskReduction = Math.round(fundingAtRisk * (0.18 * multiplier));
   const additionalStarts = Math.max(8, Math.round(startsBase * multiplier));
@@ -504,11 +583,15 @@ function buildRiskExposure(values: AssessmentValues): RiskExposure {
   const levyFunds = parseNumber(values.levyFunds);
   const annualSpend = parseNumber(values.annualSpend);
   const atRisk = Math.max(0, levyFunds - annualSpend);
-  const missedOpportunity = Math.round(atRisk * 0.55 + parseNumber(values.criticalVacancies) * 1800);
+  const missedOpportunity = Math.round(
+    atRisk * 0.55 + parseNumber(values.criticalVacancies) * 1800
+  );
   const providerRating = values.providerRating;
-  const perSchool = parseNumber(values.totalSchools) > 0
-    ? parseNumber(values.activeApprentices) / parseNumber(values.totalSchools)
-    : 0;
+  const perSchool =
+    parseNumber(values.totalSchools) > 0
+      ? parseNumber(values.activeApprentices) / parseNumber(values.totalSchools)
+      : 0;
+
   const deliveryRisk =
     providerRating === "Requires improvement" || perSchool < 4
       ? "Elevated"
@@ -525,13 +608,24 @@ function buildRiskExposure(values: AssessmentValues): RiskExposure {
 
 function buildDoNothingScenario(values: AssessmentValues): DoNothingScenario {
   const utilisationBand = values.utilisationBand;
-  const loss = Math.round(Math.max(0, parseNumber(values.levyFunds) - parseNumber(values.annualSpend)) * 0.35);
+  const loss = Math.round(
+    Math.max(0, parseNumber(values.levyFunds) - parseNumber(values.annualSpend)) * 0.35
+  );
+
   const baseUtilisation =
-    utilisationBand === "<50%" ? "below 50%" : utilisationBand === "50-70%" ? "around 60-70%" : utilisationBand === "70-85%" ? "around 75-85%" : "near current level";
+    utilisationBand === "<50%"
+      ? "below 50%"
+      : utilisationBand === "50-70%"
+      ? "around 60-70%"
+      : utilisationBand === "70-85%"
+      ? "around 75-85%"
+      : "near current level";
+
   const pipelineImpact =
     parseNumber(values.newStartsQuarter) < 30
       ? "Pipeline remains constrained with continued shortfall in planned starts."
       : "Pipeline growth slows and momentum is likely to flatten across terms.";
+
   return {
     utilisationOutlook: `${baseUtilisation} with no material uplift expected`,
     estimatedLoss: `£${loss.toLocaleString()}`,
@@ -555,48 +649,75 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
 
   const totalSteps = assessmentSteps.length;
   const activeStep = assessmentSteps[currentStep];
-  const progressPercent = useMemo(
-    () => Math.round(((currentStep + 1) / totalSteps) * 100),
-    [currentStep, totalSteps]
-  );
+
+  const progressPercent = useMemo(() => {
+    return Math.round(((currentStep + 1) / totalSteps) * 100);
+  }, [currentStep, totalSteps]);
+
   const isReviewStep = activeStep.id === "review-submit";
+
   const overallScore = useMemo(() => {
     return scoreableStepIds.reduce((sum, stepId) => sum + (sectionScores[stepId] ?? 0), 0);
   }, [sectionScores]);
+
   const ratingLabel = getRatingLabel(overallScore);
+
   const requiredFieldsFilled = activeStep.fields.every((field) => {
     const value = values[field.id];
     return typeof value === "string" && value.trim().length > 0;
   });
+
   const canContinue = isReviewStep || requiredFieldsFilled;
+
   const projectedImpact = useMemo(() => buildProjectedImpact(values, scenario), [values, scenario]);
   const riskExposure = useMemo(() => buildRiskExposure(values), [values]);
   const doNothingScenario = useMemo(() => buildDoNothingScenario(values), [values]);
+
   const groupedActions = useMemo(() => {
     const source = strategyActions;
     return {
-      "Immediate Actions (0–3 months)": source.filter((item) => item.tier === "Immediate Actions (0–3 months)"),
-      "Strategic Actions (3–12 months)": source.filter((item) => item.tier === "Strategic Actions (3–12 months)"),
-      "Structural Improvements (12+ months)": source.filter((item) => item.tier === "Structural Improvements (12+ months)"),
+      "Immediate Actions (0–3 months)": source.filter(
+        (item) => item.tier === "Immediate Actions (0–3 months)"
+      ),
+      "Strategic Actions (3–12 months)": source.filter(
+        (item) => item.tier === "Strategic Actions (3–12 months)"
+      ),
+      "Structural Improvements (12+ months)": source.filter(
+        (item) => item.tier === "Structural Improvements (12+ months)"
+      ),
     } satisfies Record<StrategyPriority, StrategyAction[]>;
   }, [strategyActions]);
-  const selectedActions = useMemo(
-    () => strategyActions.filter((action) => selectedActionIds.includes(action.id)),
-    [strategyActions, selectedActionIds]
-  );
+
+  const selectedActions = useMemo(() => {
+    return strategyActions.filter((action) => selectedActionIds.includes(action.id));
+  }, [strategyActions, selectedActionIds]);
+
   const strategySummary = useMemo(() => {
     const totalSelected = selectedActions.length;
-    const utilisation = selectedActions.reduce((sum, action) => sum + action.impactUtilisationDelta, 0);
-    const funding = selectedActions.reduce((sum, action) => sum + action.impactFundingRiskReduction, 0);
-    const starts = selectedActions.reduce((sum, action) => sum + action.impactAdditionalStarts, 0);
+    const utilisation = selectedActions.reduce(
+      (sum, action) => sum + action.impactUtilisationDelta,
+      0
+    );
+    const funding = selectedActions.reduce(
+      (sum, action) => sum + action.impactFundingRiskReduction,
+      0
+    );
+    const starts = selectedActions.reduce(
+      (sum, action) => sum + action.impactAdditionalStarts,
+      0
+    );
+
     const effortWeights = selectedActions.map((action) =>
       action.effort === "Low" ? 1 : action.effort === "Medium" ? 2 : 3
     );
+
     const effortAverage = effortWeights.length
       ? effortWeights.reduce((sum, value) => sum + value, 0) / effortWeights.length
       : 0;
+
     const estimatedEffortLevel: EffortLevel =
       effortAverage < 1.7 ? "Low" : effortAverage < 2.4 ? "Medium" : "High";
+
     return {
       totalSelected,
       utilisationIncrease: `+${utilisation}%`,
@@ -605,16 +726,23 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
       estimatedEffortLevel,
     };
   }, [selectedActions]);
-  const topPriorityActions = useMemo(() => {
-    return [...strategyActions]
-      .sort((a, b) => {
-        const aScore = a.impactFundingRiskReduction + a.impactUtilisationDelta * 10000 + a.impactAdditionalStarts * 1800;
-        const bScore = b.impactFundingRiskReduction + b.impactUtilisationDelta * 10000 + b.impactAdditionalStarts * 1800;
-        return bScore - aScore;
-      })
-      .slice(0, 3);
+
+  const rankedPriorityActions = useMemo(() => {
+    return [...strategyActions].sort((a, b) => {
+      const aScore =
+        a.impactFundingRiskReduction +
+        a.impactUtilisationDelta * 10000 +
+        a.impactAdditionalStarts * 1800;
+      const bScore =
+        b.impactFundingRiskReduction +
+        b.impactUtilisationDelta * 10000 +
+        b.impactAdditionalStarts * 1800;
+      return bScore - aScore;
+    });
   }, [strategyActions]);
-  const recommendedFirstAction = topPriorityActions[0];
+
+  const recommendedFirstAction = rankedPriorityActions[0] ?? null;
+  const nextPriorityActions = rankedPriorityActions.slice(1, 3);
 
   const closeModal = () => {
     setIsOpen(false);
@@ -633,6 +761,7 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
 
   const onNext = () => {
     if (!canContinue) return;
+
     if (currentStep < totalSteps - 1) {
       if (!isReviewStep) {
         setSectionScores((prev) => ({
@@ -640,9 +769,11 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
           [activeStep.id]: scoreSection(activeStep.id, values),
         }));
       }
+
       setCurrentStep((prev) => prev + 1);
-      setLastSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
-      return;
+      setLastSavedAt(
+        new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      );
     }
   };
 
@@ -658,22 +789,35 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
         [activeStep.id]: scoreSection(activeStep.id, values),
       }));
     }
-    setLastSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+
+    setLastSavedAt(
+      new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    );
   };
 
   const onDownloadReport = () => {
     setIsDownloadingReport(true);
 
-    const printableActions = strategyActions.length > 0 ? strategyActions : buildStrategyActions(values);
-    const printableTopPriorityActions = [...printableActions]
-      .sort((a, b) => {
-        const aScore = a.impactFundingRiskReduction + a.impactUtilisationDelta * 10000 + a.impactAdditionalStarts * 1800;
-        const bScore = b.impactFundingRiskReduction + b.impactUtilisationDelta * 10000 + b.impactAdditionalStarts * 1800;
-        return bScore - aScore;
-      })
-      .slice(0, 3);
-    const printableRecommendedFirstAction = printableTopPriorityActions[0] ?? null;
+    const printableActions =
+      strategyActions.length > 0 ? strategyActions : buildStrategyActions(values);
+
+    const printableRankedPriorityActions = [...printableActions].sort((a, b) => {
+      const aScore =
+        a.impactFundingRiskReduction +
+        a.impactUtilisationDelta * 10000 +
+        a.impactAdditionalStarts * 1800;
+      const bScore =
+        b.impactFundingRiskReduction +
+        b.impactUtilisationDelta * 10000 +
+        b.impactAdditionalStarts * 1800;
+      return bScore - aScore;
+    });
+
+    const printableRecommendedFirstAction = printableRankedPriorityActions[0] ?? null;
+    const printableNextPriorityActions = printableRankedPriorityActions.slice(1, 3);
+
     const filledSteps = assessmentSteps.filter((step) => step.id !== "review-submit");
+
     const reportPayload = {
       title: "MAT Levy Assessment Report",
       trustName: matName,
@@ -684,8 +828,8 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
       projectedImpact,
       riskExposure,
       doNothingScenario,
-      topPriorityActions: printableTopPriorityActions,
       recommendedFirstAction: printableRecommendedFirstAction,
+      nextPriorityActions: printableNextPriorityActions,
       sectionScores: filledSteps.map((step) => ({
         sectionId: step.id,
         sectionTitle: step.title,
@@ -703,9 +847,13 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
     };
 
     const reportKey = `mat-levy-report-${Date.now()}`;
+
     try {
       localStorage.setItem(reportKey, JSON.stringify(reportPayload));
-      console.info("[AssessmentReport] payload write success", { reportKey, storage: "localStorage" });
+      console.info("[AssessmentReport] payload write success", {
+        reportKey,
+        storage: "localStorage",
+      });
     } catch (error) {
       console.error("[AssessmentReport] payload write failed", { reportKey, error });
       setIsDownloadingReport(false);
@@ -714,21 +862,35 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
 
     // TODO: Replace localStorage handoff with backend-persisted report retrieval.
     console.info("[AssessmentReport] opening printable route", { reportKey });
-    window.open(`/assessment-report?reportKey=${encodeURIComponent(reportKey)}`, "_blank", "noopener,noreferrer");
+    window.open(
+      `/assessment-report?reportKey=${encodeURIComponent(reportKey)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+
     setIsDownloadingReport(false);
   };
+
   const toggleActionSelection = (actionId: string) => {
     if (isPlanCommitted) return;
+
     setSelectedActionIds((prev) =>
-      prev.includes(actionId) ? prev.filter((id) => id !== actionId) : [...prev, actionId]
+      prev.includes(actionId)
+        ? prev.filter((id) => id !== actionId)
+        : [...prev, actionId]
     );
   };
+
   const onCommitPlan = () => {
     if (!selectedActions.length) return;
+
     setIsPlanCommitted(true);
     setActionStatuses(
-      Object.fromEntries(selectedActions.map((action) => [action.id, "Not Started" as ExecutionStatus]))
+      Object.fromEntries(
+        selectedActions.map((action) => [action.id, "Not Started" as ExecutionStatus])
+      )
     );
+
     // TODO: Persist committed plan and statuses to backend once API is available.
   };
 
@@ -799,7 +961,9 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                         </p>
                       </div>
                       <span
-                        className={`inline-flex rounded-full px-3 py-1 text-sm font-semibold ${getRatingBadgeClass(ratingLabel)}`}
+                        className={`inline-flex rounded-full px-3 py-1 text-sm font-semibold ${getRatingBadgeClass(
+                          ratingLabel
+                        )}`}
                       >
                         {ratingLabel}
                       </span>
@@ -824,43 +988,52 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                   </div>
 
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="mb-3 text-sm font-semibold text-slate-800">Assessment Inputs</p>
+                    <p className="mb-3 text-sm font-semibold text-slate-800">
+                      Assessment Inputs
+                    </p>
                     <div className="grid gap-3 sm:grid-cols-2">
-                    {assessmentSteps
-                      .filter((step) => step.id !== "review-submit")
-                      .map((step) => (
-                        <div key={step.id} className="rounded-lg border border-slate-200 bg-white p-3">
-                          <p className="text-sm font-semibold text-slate-800">{step.title}</p>
-                          <ul className="mt-1 space-y-1">
-                            {step.fields.map((field) => (
-                              <li key={field.id} className="text-sm text-slate-600">
-                                <span className="font-medium text-slate-700">{field.label}:</span>{" "}
-                                {values[field.id] || "Not provided"}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
+                      {assessmentSteps
+                        .filter((step) => step.id !== "review-submit")
+                        .map((step) => (
+                          <div
+                            key={step.id}
+                            className="rounded-lg border border-slate-200 bg-white p-3"
+                          >
+                            <p className="text-sm font-semibold text-slate-800">{step.title}</p>
+                            <ul className="mt-1 space-y-1">
+                              {step.fields.map((field) => (
+                                <li key={field.id} className="text-sm text-slate-600">
+                                  <span className="font-medium text-slate-700">
+                                    {field.label}:
+                                  </span>{" "}
+                                  {values[field.id] || "Not provided"}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
                     </div>
                   </div>
 
                   <div className="rounded-xl border border-slate-200 bg-white p-4">
                     <p className="text-sm font-semibold text-slate-900">Scenario</p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      {(["Conservative", "Balanced", "Aggressive"] as ScenarioMode[]).map((mode) => (
-                        <button
-                          key={mode}
-                          type="button"
-                          onClick={() => setScenario(mode)}
-                          className={`rounded-full px-3 py-1.5 text-sm font-medium ${
-                            scenario === mode
-                              ? "bg-blue-600 text-white"
-                              : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                          }`}
-                        >
-                          {mode}
-                        </button>
-                      ))}
+                      {(["Conservative", "Balanced", "Aggressive"] as ScenarioMode[]).map(
+                        (mode) => (
+                          <button
+                            key={mode}
+                            type="button"
+                            onClick={() => setScenario(mode)}
+                            className={`rounded-full px-3 py-1.5 text-sm font-medium ${
+                              scenario === mode
+                                ? "bg-blue-600 text-white"
+                                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                            }`}
+                          >
+                            {mode}
+                          </button>
+                        )
+                      )}
                     </div>
                   </div>
 
@@ -868,16 +1041,28 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                     <p className="text-sm font-semibold text-slate-900">Projected Impact</p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-3">
                       <div className="rounded-lg border border-blue-100 bg-white p-3">
-                        <p className="text-xs uppercase tracking-wide text-slate-500">Levy Utilisation</p>
-                        <p className="mt-1 text-lg font-semibold text-slate-900">{projectedImpact.utilisationIncrease}</p>
+                        <p className="text-xs uppercase tracking-wide text-slate-500">
+                          Levy Utilisation
+                        </p>
+                        <p className="mt-1 text-lg font-semibold text-slate-900">
+                          {projectedImpact.utilisationIncrease}
+                        </p>
                       </div>
                       <div className="rounded-lg border border-blue-100 bg-white p-3">
-                        <p className="text-xs uppercase tracking-wide text-slate-500">Funding at Risk Reduced</p>
-                        <p className="mt-1 text-lg font-semibold text-slate-900">{projectedImpact.fundingRiskReduction}</p>
+                        <p className="text-xs uppercase tracking-wide text-slate-500">
+                          Funding at Risk Reduced
+                        </p>
+                        <p className="mt-1 text-lg font-semibold text-slate-900">
+                          {projectedImpact.fundingRiskReduction}
+                        </p>
                       </div>
                       <div className="rounded-lg border border-blue-100 bg-white p-3">
-                        <p className="text-xs uppercase tracking-wide text-slate-500">Additional Starts</p>
-                        <p className="mt-1 text-lg font-semibold text-slate-900">{projectedImpact.additionalStarts}</p>
+                        <p className="text-xs uppercase tracking-wide text-slate-500">
+                          Additional Starts
+                        </p>
+                        <p className="mt-1 text-lg font-semibold text-slate-900">
+                          {projectedImpact.additionalStarts}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -932,56 +1117,98 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                     Strategy Document
                   </p>
                   <p className="mt-1 text-lg font-semibold text-slate-900">Levy Strategy Plan</p>
+
                   {recommendedFirstAction && (
                     <div className="mt-4 rounded-xl border-2 border-blue-300 bg-blue-50 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Start Here</p>
-                      <p className="mt-1 text-base font-semibold text-slate-900">{recommendedFirstAction.title}</p>
-                      <p className="mt-1 text-sm text-slate-700">{recommendedFirstAction.whyItMatters}</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">
+                        Start Here
+                      </p>
+                      <p className="mt-1 text-base font-semibold text-slate-900">
+                        {recommendedFirstAction.title}
+                      </p>
+                      <p className="mt-1 text-sm text-slate-700">
+                        {recommendedFirstAction.whyItMatters}
+                      </p>
+                      <p className="mt-2 text-sm text-slate-700">
+                        <span className="font-medium">Quick ROI:</span>{" "}
+                        {recommendedFirstAction.quickRoi}
+                      </p>
+                      <p className="mt-1 text-sm text-slate-700">
+                        <span className="font-medium">Why this first:</span>{" "}
+                        {recommendedFirstAction.consequenceOfInaction}
+                      </p>
                     </div>
                   )}
 
-                  <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
-                    <p className="text-sm font-semibold text-slate-900">Top 3 Priority Actions</p>
-                    <div className="mt-3 space-y-3">
-                      {topPriorityActions.map((action) => (
-                        <article key={`top-${action.id}`} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                          <p className="text-sm font-semibold text-slate-900">{action.title}</p>
-                          <p className="mt-1 text-sm text-slate-700">{action.whyItMatters}</p>
-                          <p className="mt-1 text-sm text-slate-700">
-                            <span className="font-medium">Estimated financial impact:</span>{" "}
-                            £{action.impactFundingRiskReduction.toLocaleString()} protected/generated
-                          </p>
-                          <p className="mt-1 text-sm text-slate-700">
-                            <span className="font-medium">Consequence of inaction:</span> {action.consequenceOfInaction}
-                          </p>
-                        </article>
-                      ))}
+                  {nextPriorityActions.length > 0 && (
+                    <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+                      <p className="text-sm font-semibold text-slate-900">
+                        Next Priority Actions
+                      </p>
+                      <p className="mt-1 text-sm text-slate-600">
+                        After the recommended first move, these are the next actions to prioritise.
+                      </p>
+                      <div className="mt-3 space-y-3">
+                        {nextPriorityActions.map((action) => (
+                          <article
+                            key={`next-${action.id}`}
+                            className="rounded-lg border border-slate-200 bg-slate-50 p-3"
+                          >
+                            <p className="text-sm font-semibold text-slate-900">
+                              {action.title}
+                            </p>
+                            <p className="mt-1 text-sm text-slate-700">
+                              {action.whyItMatters}
+                            </p>
+                            <p className="mt-1 text-sm text-slate-700">
+                              <span className="font-medium">
+                                Estimated financial impact:
+                              </span>{" "}
+                              £{action.impactFundingRiskReduction.toLocaleString()}
+                              protected/generated
+                            </p>
+                            <p className="mt-1 text-sm text-slate-700">
+                              <span className="font-medium">
+                                Consequence of inaction:
+                              </span>{" "}
+                              {action.consequenceOfInaction}
+                            </p>
+                          </article>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     <div className="rounded-xl border border-rose-100 bg-rose-50/70 p-4">
                       <p className="text-sm font-semibold text-slate-900">Risk Exposure</p>
                       <p className="mt-2 text-sm text-slate-700">
-                        <span className="font-medium">Funding at risk (3-6 months):</span> {riskExposure.fundingAtRisk}
+                        <span className="font-medium">Funding at risk (3-6 months):</span>{" "}
+                        {riskExposure.fundingAtRisk}
                       </p>
                       <p className="mt-1 text-sm text-slate-700">
-                        <span className="font-medium">Missed opportunity value:</span> {riskExposure.missedOpportunityValue}
+                        <span className="font-medium">Missed opportunity value:</span>{" "}
+                        {riskExposure.missedOpportunityValue}
                       </p>
                       <p className="mt-1 text-sm text-slate-700">
-                        <span className="font-medium">Delivery risk:</span> {riskExposure.deliveryRisk}
+                        <span className="font-medium">Delivery risk:</span>{" "}
+                        {riskExposure.deliveryRisk}
                       </p>
                     </div>
+
                     <div className="rounded-xl border border-amber-100 bg-amber-50/70 p-4">
                       <p className="text-sm font-semibold text-slate-900">If you do nothing</p>
                       <p className="mt-2 text-sm text-slate-700">
-                        <span className="font-medium">Utilisation outlook:</span> {doNothingScenario.utilisationOutlook}
+                        <span className="font-medium">Utilisation outlook:</span>{" "}
+                        {doNothingScenario.utilisationOutlook}
                       </p>
                       <p className="mt-1 text-sm text-slate-700">
-                        <span className="font-medium">Estimated £ lost:</span> {doNothingScenario.estimatedLoss}
+                        <span className="font-medium">Estimated £ lost:</span>{" "}
+                        {doNothingScenario.estimatedLoss}
                       </p>
                       <p className="mt-1 text-sm text-slate-700">
-                        <span className="font-medium">Pipeline impact:</span> {doNothingScenario.pipelineImpact}
+                        <span className="font-medium">Pipeline impact:</span>{" "}
+                        {doNothingScenario.pipelineImpact}
                       </p>
                     </div>
                   </div>
@@ -990,10 +1217,12 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                     <p className="text-sm font-semibold text-slate-900">Strategy Summary</p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
                       <p className="text-sm text-slate-700">
-                        <span className="font-medium">Selected actions:</span> {strategySummary.totalSelected}
+                        <span className="font-medium">Selected actions:</span>{" "}
+                        {strategySummary.totalSelected}
                       </p>
                       <p className="text-sm text-slate-700">
-                        <span className="font-medium">Estimated effort:</span> {strategySummary.estimatedEffortLevel}
+                        <span className="font-medium">Estimated effort:</span>{" "}
+                        {strategySummary.estimatedEffortLevel}
                       </p>
                       <p className="text-sm text-slate-700">
                         <span className="font-medium">Combined utilisation uplift:</span>{" "}
@@ -1011,50 +1240,100 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                   </div>
 
                   {!isPlanCommitted ? (
-                  <div className="mt-4 space-y-5">
-                    {(Object.keys(groupedActions) as StrategyPriority[]).map((tier) => {
-                      const items = groupedActions[tier];
-                      if (!items.length) return null;
-                      return (
-                        <section key={tier}>
-                          <div className="mb-2 flex items-center justify-between">
-                            <p className="text-sm font-semibold text-slate-900">{tier}</p>
-                            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${getTierBadgeClass(tier)}`}>
-                              {items.length} actions
-                            </span>
-                          </div>
-                          <div className="space-y-3">
-                            {items.map((item) => (
-                              <article key={`${tier}-${item.title}`} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                                <div className="flex items-start justify-between gap-3">
-                                  <p className="text-base font-semibold text-slate-900">{item.title}</p>
-                                  <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
-                                    <input
-                                      type="checkbox"
-                                      className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                                      checked={selectedActionIds.includes(item.id)}
-                                      onChange={() => toggleActionSelection(item.id)}
-                                    />
-                                    Select
-                                  </label>
-                                </div>
-                                <p className="mt-2 text-sm leading-6 text-slate-700">{item.whyItMatters}</p>
-                                <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-                                  <p><span className="font-medium text-slate-800">Estimated impact:</span> {item.estimatedImpact}</p>
-                                  <p><span className="font-medium text-slate-800">Impact score:</span> {item.impactScore}</p>
-                                  <p><span className="font-medium text-slate-800">Confidence:</span> {item.confidenceLevel}</p>
-                                  <p><span className="font-medium text-slate-800">Quick ROI:</span> {item.quickRoi}</p>
-                                  <p><span className="font-medium text-slate-800">Effort:</span> {item.effort}</p>
-                                  <p><span className="font-medium text-slate-800">Owner:</span> {item.owner}</p>
-                                  <p><span className="font-medium text-slate-800">Timeline:</span> {item.timeline}</p>
-                                </div>
-                              </article>
-                            ))}
-                          </div>
-                        </section>
-                      );
-                    })}
-                  </div>
+                    <div className="mt-4 space-y-5">
+                      {(Object.keys(groupedActions) as StrategyPriority[]).map((tier) => {
+                        const items = groupedActions[tier];
+                        if (!items.length) return null;
+
+                        return (
+                          <section key={tier}>
+                            <div className="mb-2 flex items-center justify-between">
+                              <p className="text-sm font-semibold text-slate-900">{tier}</p>
+                              <span
+                                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${getTierBadgeClass(
+                                  tier
+                                )}`}
+                              >
+                                {items.length} actions
+                              </span>
+                            </div>
+
+                            <div className="space-y-3">
+                              {items.map((item) => (
+                                <article
+                                  key={`${tier}-${item.title}`}
+                                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                                >
+                                  <div className="flex items-start justify-between gap-3">
+                                    <p className="text-base font-semibold text-slate-900">
+                                      {item.title}
+                                    </p>
+                                    <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+                                      <input
+                                        type="checkbox"
+                                        className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                                        checked={selectedActionIds.includes(item.id)}
+                                        onChange={() => toggleActionSelection(item.id)}
+                                      />
+                                      Select
+                                    </label>
+                                  </div>
+
+                                  <p className="mt-2 text-sm leading-6 text-slate-700">
+                                    {item.whyItMatters}
+                                  </p>
+
+                                  <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+                                    <p>
+                                      <span className="font-medium text-slate-800">
+                                        Estimated impact:
+                                      </span>{" "}
+                                      {item.estimatedImpact}
+                                    </p>
+                                    <p>
+                                      <span className="font-medium text-slate-800">
+                                        Impact score:
+                                      </span>{" "}
+                                      {item.impactScore}
+                                    </p>
+                                    <p>
+                                      <span className="font-medium text-slate-800">
+                                        Confidence:
+                                      </span>{" "}
+                                      {item.confidenceLevel}
+                                    </p>
+                                    <p>
+                                      <span className="font-medium text-slate-800">
+                                        Quick ROI:
+                                      </span>{" "}
+                                      {item.quickRoi}
+                                    </p>
+                                    <p>
+                                      <span className="font-medium text-slate-800">
+                                        Effort:
+                                      </span>{" "}
+                                      {item.effort}
+                                    </p>
+                                    <p>
+                                      <span className="font-medium text-slate-800">
+                                        Owner:
+                                      </span>{" "}
+                                      {item.owner}
+                                    </p>
+                                    <p>
+                                      <span className="font-medium text-slate-800">
+                                        Timeline:
+                                      </span>{" "}
+                                      {item.timeline}
+                                    </p>
+                                  </div>
+                                </article>
+                              ))}
+                            </div>
+                          </section>
+                        );
+                      })}
+                    </div>
                   ) : (
                     <div className="mt-4 space-y-5">
                       <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
@@ -1062,21 +1341,42 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                           Plan committed. Execution tracking is now active.
                         </p>
                       </div>
+
                       {(Object.keys(groupedActions) as StrategyPriority[]).map((tier) => {
-                        const items = groupedActions[tier].filter((item) => selectedActionIds.includes(item.id));
+                        const items = groupedActions[tier].filter((item) =>
+                          selectedActionIds.includes(item.id)
+                        );
                         if (!items.length) return null;
+
                         return (
                           <section key={`execution-${tier}`}>
                             <p className="mb-2 text-sm font-semibold text-slate-900">{tier}</p>
                             <div className="space-y-3">
                               {items.map((item) => (
-                                <article key={`execution-${item.id}`} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                                  <p className="text-base font-semibold text-slate-900">{item.title}</p>
+                                <article
+                                  key={`execution-${item.id}`}
+                                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                                >
+                                  <p className="text-base font-semibold text-slate-900">
+                                    {item.title}
+                                  </p>
                                   <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-                                    <p><span className="font-medium text-slate-800">Owner:</span> {item.owner}</p>
-                                    <p><span className="font-medium text-slate-800">Timeline:</span> {item.timeline}</p>
+                                    <p>
+                                      <span className="font-medium text-slate-800">
+                                        Owner:
+                                      </span>{" "}
+                                      {item.owner}
+                                    </p>
+                                    <p>
+                                      <span className="font-medium text-slate-800">
+                                        Timeline:
+                                      </span>{" "}
+                                      {item.timeline}
+                                    </p>
                                     <label className="sm:col-span-2">
-                                      <span className="mr-2 font-medium text-slate-800">Status:</span>
+                                      <span className="mr-2 font-medium text-slate-800">
+                                        Status:
+                                      </span>
                                       <select
                                         className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm"
                                         value={actionStatuses[item.id] ?? "Not Started"}
@@ -1101,6 +1401,7 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                       })}
                     </div>
                   )}
+
                   {!isPlanCommitted && (
                     <div className="mt-4">
                       <button
@@ -1113,8 +1414,10 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                       </button>
                     </div>
                   )}
+
                   <p className="mt-1 text-xs text-slate-600">
-                    TODO: Replace rule-based strategy generation with configurable planning logic from backend.
+                    TODO: Replace rule-based strategy generation with configurable planning
+                    logic from backend.
                   </p>
                 </div>
               )}
@@ -1139,6 +1442,7 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                     Save Progress
                   </button>
                 </div>
+
                 {isReviewStep ? (
                   <div className="flex items-center gap-2">
                     <button
@@ -1175,7 +1479,12 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                   </button>
                 )}
               </div>
-              {lastSavedAt && <p className="mt-2 text-xs text-slate-500">Progress saved at {lastSavedAt}.</p>}
+
+              {lastSavedAt && (
+                <p className="mt-2 text-xs text-slate-500">
+                  Progress saved at {lastSavedAt}.
+                </p>
+              )}
             </div>
           </div>
         </div>
