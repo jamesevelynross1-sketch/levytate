@@ -197,7 +197,7 @@ const assessmentSteps: AssessmentStep[] = [
   {
     id: "review-submit",
     title: "Review & Generate",
-    description: "Generate an AI-supported strategy draft from the diagnostic.",
+    description: "Generate a board-ready AI-supported strategy draft from the diagnostic.",
     fields: [],
   },
 ];
@@ -245,6 +245,28 @@ function getRating(score: number) {
   if (score < 60) return "Under-utilised";
   if (score < 80) return "Optimising";
   return "High performing";
+}
+
+function estimateFinancialExposure(values: AssessmentValues) {
+  const fundingRisk = getValue(values, "fundingRisk");
+  const trustSize = getValue(values, "trustSize");
+  const utilisation = getValue(values, "levyUtilisation");
+
+  let base = 90000;
+
+  if (trustSize === "16–30 schools") base += 90000;
+  if (trustSize === "31+ schools") base += 180000;
+
+  if (utilisation === "Below 50%") base += 180000;
+  if (utilisation === "50–70%") base += 90000;
+
+  if (fundingRisk === "Significant underspend") base += 120000;
+  if (fundingRisk === "Funds expiring soon") base += 180000;
+
+  return {
+    sixMonthRisk: base,
+    annualOpportunity: Math.round(base * 1.85),
+  };
 }
 
 function buildActions(values: AssessmentValues): StrategyAction[] {
@@ -427,6 +449,9 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
   const actions = useMemo(() => buildActions(values), [values]);
   const selectedActions = actions.filter((action) => selectedActionIds.includes(action.id));
   const providerHref = buildProviderHref(values);
+  const financialExposure = estimateFinancialExposure(values);
+
+  const topAction = actions[0];
 
   const requiredFieldsFilled = activeStep.fields.every((field) => {
     const value = values[field.id];
@@ -476,7 +501,7 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-3 sm:p-4">
-          <div className="flex h-[min(92vh,900px)] w-full max-w-3xl flex-col rounded-3xl border border-slate-200 bg-white shadow-xl">
+          <div className="flex h-[min(92vh,920px)] w-full max-w-4xl flex-col rounded-3xl border border-slate-200 bg-white shadow-xl">
             <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-200 bg-white px-5 py-5 sm:px-6">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#175f7b]">
@@ -566,15 +591,6 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                           })}
                         </div>
                       )}
-
-                      {field.type === "text" && (
-                        <input
-                          value={getValue(values, field.id)}
-                          onChange={(event) => updateValue(field.id, event.target.value)}
-                          placeholder={field.placeholder}
-                          className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-[#175f7b] focus:ring-2"
-                        />
-                      )}
                     </div>
                   ))}
                 </div>
@@ -584,26 +600,38 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                 <div className="space-y-5">
                   <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-white via-[#49a386]/5 to-slate-50 p-5">
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#175f7b]">
-                      Diagnostic Score
+                      In 90 seconds, here is your position
                     </p>
-                    <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-                      <div>
-                        <p className="text-5xl font-semibold tracking-tight text-slate-900">
-                          {score}
-                          <span className="text-2xl text-slate-400">/100</span>
-                        </p>
-                        <p className="mt-2 text-sm text-slate-600">
-                          Rating: <span className="font-semibold">{rating}</span>
+                    <div className="mt-4 grid gap-4 md:grid-cols-4">
+                      <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                        <p className="text-xs uppercase tracking-wide text-slate-500">Score</p>
+                        <p className="mt-2 text-3xl font-semibold text-slate-900">{score}/100</p>
+                      </div>
+                      <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                        <p className="text-xs uppercase tracking-wide text-slate-500">Rating</p>
+                        <p className="mt-2 text-lg font-semibold text-slate-900">{rating}</p>
+                      </div>
+                      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4">
+                        <p className="text-xs uppercase tracking-wide text-rose-600">6-month risk</p>
+                        <p className="mt-2 text-2xl font-semibold text-rose-700">
+                          £{financialExposure.sixMonthRisk.toLocaleString()}
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={generateStrategy}
-                        className="rounded-2xl bg-[#175f7b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#124c63]"
-                      >
-                        Generate AI Strategy Draft
-                      </button>
+                      <div className="rounded-2xl border border-[#49a386]/20 bg-[#49a386]/10 p-4">
+                        <p className="text-xs uppercase tracking-wide text-[#175f7b]">Primary action</p>
+                        <p className="mt-2 text-sm font-semibold text-slate-900">
+                          {topAction?.title ?? "Optimise levy strategy"}
+                        </p>
+                      </div>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={generateStrategy}
+                      className="mt-5 rounded-2xl bg-[#175f7b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#124c63]"
+                    >
+                      Generate AI Strategy Draft
+                    </button>
                   </div>
 
                   <div className="rounded-3xl border border-slate-200 bg-white p-5">
@@ -649,17 +677,87 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                     </p>
                   </div>
 
+                  <div className="grid gap-4 md:grid-cols-3">
+                    <div className="rounded-3xl border border-slate-200 bg-white p-5">
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                        You
+                      </p>
+                      <p className="mt-2 text-3xl font-semibold text-slate-900">{score}%</p>
+                      <p className="mt-1 text-sm text-slate-600">Current diagnostic score</p>
+                    </div>
+                    <div className="rounded-3xl border border-slate-200 bg-white p-5">
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                        Similar MATs
+                      </p>
+                      <p className="mt-2 text-3xl font-semibold text-slate-900">78%</p>
+                      <p className="mt-1 text-sm text-slate-600">Indicative benchmark</p>
+                    </div>
+                    <div className="rounded-3xl border border-[#49a386]/20 bg-[#49a386]/10 p-5">
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#175f7b]">
+                        Top quartile
+                      </p>
+                      <p className="mt-2 text-3xl font-semibold text-[#175f7b]">90%+</p>
+                      <p className="mt-1 text-sm text-slate-700">Target operating position</p>
+                    </div>
+                  </div>
+
+                  <div className="rounded-3xl border border-rose-200 bg-rose-50 p-5">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rose-700">
+                      Financial Exposure
+                    </p>
+                    <div className="mt-4 grid gap-4 md:grid-cols-2">
+                      <div>
+                        <p className="text-sm text-rose-700">Estimated value at risk over 6 months</p>
+                        <p className="mt-1 text-4xl font-semibold text-rose-800">
+                          £{financialExposure.sixMonthRisk.toLocaleString()}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-rose-700">Indicative annual missed opportunity</p>
+                        <p className="mt-1 text-4xl font-semibold text-rose-800">
+                          £{financialExposure.annualOpportunity.toLocaleString()}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="rounded-3xl border border-slate-200 bg-white p-5">
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#175f7b]">
-                      Board-ready summary
+                      AI Insight
                     </p>
                     <p className="mt-3 text-sm leading-6 text-slate-700">
-                      Levytate recommends a focused levy strategy sprint that moves the trust from
-                      diagnosis into delivery. The priority is to convert available levy into
-                      structured workforce pathways, reduce provider and ownership risk, and create
-                      a practical implementation plan that can be reviewed by finance, HR and
-                      operational leaders.
+                      Based on the selected profile, the biggest missed opportunity is likely to sit
+                      in structured pathways for <strong>{getValue(values, "priorityAreas")}</strong>.
+                      These areas are often underused because responsibility is split between finance,
+                      HR, schools and providers. The quickest value is created by turning priority
+                      roles into defined cohorts with clear ownership and matched delivery partners.
                     </p>
+                  </div>
+
+                  <div className="rounded-3xl border border-slate-200 bg-white p-5">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#175f7b]">
+                      90-Day Roadmap
+                    </p>
+                    <div className="mt-4 grid gap-3 md:grid-cols-3">
+                      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                        <p className="font-semibold text-slate-900">Weeks 1 to 2</p>
+                        <p className="mt-2 text-sm text-slate-700">
+                          Confirm levy exposure, ownership and priority role groups.
+                        </p>
+                      </div>
+                      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                        <p className="font-semibold text-slate-900">Weeks 3 to 6</p>
+                        <p className="mt-2 text-sm text-slate-700">
+                          Map roles to standards and build the first provider shortlist.
+                        </p>
+                      </div>
+                      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                        <p className="font-semibold text-slate-900">Weeks 7 to 12</p>
+                        <p className="mt-2 text-sm text-slate-700">
+                          Launch first cohorts and set quarterly governance cadence.
+                        </p>
+                      </div>
+                    </div>
                   </div>
 
                   <div className="rounded-3xl border border-slate-200 bg-white p-5">
@@ -723,21 +821,22 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                     </div>
                   </div>
 
-                  <div className="rounded-3xl border border-slate-200 bg-white p-5">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#175f7b]">
-                      Provider Matching
-                    </p>
-                    <p className="mt-3 text-sm leading-6 text-slate-700">
-                      Provider matching should prioritise organisations that can support the
-                      selected workforce priorities, demonstrate implementation readiness, and
-                      evidence delivery fit for MAT environments.
-                    </p>
-                    <Link
-                      href={providerHref}
-                      className="mt-4 inline-flex rounded-2xl bg-[#175f7b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#124c63]"
-                    >
-                      Find Matching Providers
-                    </Link>
+                  <div className="rounded-3xl border border-[#49a386]/20 bg-gradient-to-br from-[#175f7b] to-[#49a386] p-[1px]">
+                    <div className="rounded-[22px] bg-white p-5">
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#175f7b]">
+                        Provider Matching
+                      </p>
+                      <p className="mt-3 text-sm leading-6 text-slate-700">
+                        The next step is to build a provider shortlist aligned to the selected
+                        workforce priorities, delivery readiness and quality requirements.
+                      </p>
+                      <Link
+                        href={providerHref}
+                        className="mt-4 inline-flex rounded-2xl bg-[#175f7b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#124c63]"
+                      >
+                        Build Provider Shortlist
+                      </Link>
+                    </div>
                   </div>
                 </div>
               )}
@@ -757,7 +856,11 @@ export default function AssessmentFlow({ matName }: AssessmentFlowProps) {
                 {!isReviewStep && (
                   <button
                     type="button"
-                    onClick={() => setCurrentStep((prev) => Math.min(assessmentSteps.length - 1, prev + 1))}
+                    onClick={() =>
+                      setCurrentStep((prev) =>
+                        Math.min(assessmentSteps.length - 1, prev + 1)
+                      )
+                    }
                     disabled={!canContinue}
                     className="rounded-xl bg-[#175f7b] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#124c63] disabled:opacity-40"
                   >
